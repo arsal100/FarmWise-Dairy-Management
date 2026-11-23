@@ -4,15 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>FarmWise Pro — Smart Farm Management</title>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="FarmWise" />
 <meta name="theme-color" content="#0F5B4E" />
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230F5B4E'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle'%3E%F0%9F%90%84%3C/text%3E%3C/svg%3E" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230F5B4E'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle'%3E%F0%9F%90%84%3C/text%3E%3C/svg%3E" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="icon" type="image/png" href="./icon-192.png" />
 <style>
   :root {
     --sidebar: #0F5B4E;
@@ -137,6 +139,12 @@
   .empty { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
   .divider { height: 20px; }
 
+  #main input, #main select { min-width: 0; max-width: 100%; }
+  #main div[style*="2fr 1fr 1fr"] input { width: 100%; }
+  body.readonly .del { display: none; }
+  .btn:disabled, .abtn:disabled, button:disabled { opacity: .45; cursor: not-allowed; }
+  #appVersion { font-size: 10px; opacity: 0.5; padding: 10px 20px; }
+  @media (max-width: 860px) { #appVersion { display: none; } }
   /* ---------- Mobile ---------- */
   @media print {
     aside#sidebar, .page-actions, .lang-switch, nav#navlist { display: none !important; }
@@ -172,6 +180,7 @@
       <button id="langBtnUr" onclick="setLanguage('ur')">اردو</button>
     </div>
     <nav id="navlist"></nav>
+    <div id="appVersion"></div>
   </aside>
   <main id="main"></main>
 </div>
@@ -184,8 +193,83 @@ const KEYS = {
   medical: "medical-events", tests: "animal-tests", settings: "settings",
   parties: "parties", payments: "payments", feedPurchases: "feed-purchases",
 };
+
+// ================= PHASE 1 HARDENING HELPERS =================
+const APP_VERSION = "2.0.0-phase2a";
+function uid() {
+  try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g, "").slice(0, 16); } catch (e) {}
+  return Math.random().toString(36).slice(2, 10);
+}
+function localDateStr(d) {
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function isSafeId(s) { return typeof s === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(s); }
+function sanitizeIds(arr) {
+  return (Array.isArray(arr) ? arr : []).filter(r => r && typeof r === "object")
+    .map(r => isSafeId(r.id) ? r : Object.assign({}, r, { id: uid() }));
+}
+function cleanFarms(arr) {
+  return (Array.isArray(arr) ? arr : []).filter(f => f && isSafeId(f.id))
+    .map(f => ({ id: f.id, name: String(f.name == null ? "" : f.name) }));
+}
+const NUM_FIELDS = {
+  "rate-book": ["morning", "evening"],
+  "milk-ledger": ["mun", "extraLitres", "given", "bandiQty", "bandiAmount", "excessQty", "excessAmount", "total"],
+  "feed-items": ["stockKg", "avgCost"], "feed-usage": ["qty", "cost"],
+  "animal-tests": ["litres"], "payments": ["amount"], "feed-purchases": ["qty", "cost"],
+};
+const FK_FIELDS = { "milk-ledger": ["buyerId"], "feed-purchases": ["supplierId"], "payments": ["partyId"] };
+function toNum(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+// Applied wherever external data enters (local load, restore, cloud). Valid data passes through unchanged.
+function sanitizeCollection(suffix, val) {
+  if (val == null) return val;
+  if (suffix === "bandi-setup") {
+    const out = {};
+    ["Cow", "Buffalo"].forEach(sp => ["Morning", "Evening"].forEach(se => {
+      const k = sp + "-" + se, c = (val && val[k]) || DEFAULT_BANDI[k];
+      out[k] = { pricingMode: ["bandi_only", "mixed", "market_only"].includes(c.pricingMode) ? c.pricingMode : "mixed",
+        quotaMun: toNum(c.quotaMun), fixedRate: toNum(c.fixedRate), commissionPct: toNum(c.commissionPct) };
+    }));
+    return out;
+  }
+  if (suffix === "settings") {
+    const o = Object.assign({}, val);
+    ["alertDropPct", "targetCostPerLitre", "lowStockKg", "testIntervalDays"].forEach(k => { if (k in o) o[k] = toNum(o[k]); });
+    if (!["cow", "buffalo", "both"].includes(o.species)) o.species = "both";
+    return o;
+  }
+  if (!Array.isArray(val)) return val;
+  const nf = NUM_FIELDS[suffix] || [], fk = FK_FIELDS[suffix] || [];
+  return sanitizeIds(val).map(r => {
+    const o = Object.assign({}, r);
+    nf.forEach(k => { if (k in o) o[k] = toNum(o[k]); });
+    fk.forEach(k => { if (o[k] != null && !isSafeId(o[k])) o[k] = null; });
+    if (suffix === "milk-ledger" && o.marketRateUsed != null) o.marketRateUsed = toNum(o.marketRateUsed);
+    if (suffix === "medical-events") {
+      o.vetFee = toNum(o.vetFee);
+      o.medicines = (Array.isArray(o.medicines) ? o.medicines : []).map(m => ({ name: String(m && m.name || ""), qty: toNum(m && m.qty), unitCost: toNum(m && m.unitCost) }));
+    }
+    return o;
+  });
+}
+function sanitizeBackup(d) {
+  const o = Object.assign({}, d);
+  Object.entries(KEYS).forEach(([f, s]) => { if (o[f] !== undefined) o[f] = sanitizeCollection(s, o[f]); });
+  return o;
+}
+// One-step safety snapshot (local only, not synced, not in KEYS)
+function saveSafetySnapshot() {
+  try {
+    if (!currentFarmId) return;
+    const snap = { savedAt: new Date().toISOString(), farmId: currentFarmId, farmName: (FARMS.find(f => f.id === currentFarmId) || {}).name || "" };
+    Object.keys(KEYS).forEach(f => { snap[f] = S[f]; });
+    localStorage.setItem(`farmwise:${currentFarmId}:safety-snapshot`, JSON.stringify(snap));
+  } catch (e) { console.error("safety snapshot failed", e); }
+}
+
 function farmStorageKey(suffix) { return `farmwise:${currentFarmId}:${suffix}`; }
-function load(suffix, fallback) { try { const v = localStorage.getItem(farmStorageKey(suffix)); return v ? JSON.parse(v) : fallback; } catch(e) { return fallback; } }
+function load(suffix, fallback) { try { const v = localStorage.getItem(farmStorageKey(suffix)); return v ? sanitizeCollection(suffix, JSON.parse(v)) : fallback; } catch(e) { return fallback; } }
 
 const DEFAULT_BANDI = {
   "Cow-Morning": { pricingMode: "mixed", quotaMun: 6, fixedRate: 210, commissionPct: 0 },
@@ -208,6 +292,82 @@ let db = null;
 let farmsSyncUnsub = null;
 let dataSyncUnsubs = [];
 
+// ================= PHASE 2A: AUTHENTICATION (Firebase Email/Password) =================
+// Roles are NEVER taken from the browser: they are read from users/{uid}, which only a Super Admin can
+// write (enforced by firestore.rules). The UI below only reflects what the rules already enforce.
+let auth = null, fbReady = false, adminUsers = [], adminUnsub = null;
+let AUTH = { user: null, profile: null, loaded: false, error: null, busy: false, email: "" };
+const ROLES = ["super_admin", "farm_owner"];
+function profActive() { const p = AUTH.profile; return !!(p && p.status === "active" && ROLES.includes(p.role) && (p.role === "super_admin" || isSafeId(p.farmId))); }
+function authGated() { return fbReady && !profActive(); }
+function isSuper() { return fbReady && profActive() && AUTH.profile.role === "super_admin"; }
+function READONLY() { return fbReady && profActive() && AUTH.profile.role === "farm_owner"; }
+function startAuth() {
+  auth.onAuthStateChanged(async (user) => {
+    detachAllSyncListeners(); if (adminUnsub) { adminUnsub(); adminUnsub = null; }
+    syncConnected = false; AUTH.user = user; AUTH.profile = null; AUTH.error = null; AUTH.busy = false; AUTH.loaded = false;
+    if (!user) { currentFarmId = null; loadFarmData(); FARMS = cleanFarms(JSON.parse(localStorage.getItem("farmwise:farms") || "[]")); AUTH.loaded = true; render(); return; }
+    try {
+      const snap = await db.collection("users").doc(user.uid).get();
+      const pr = snap.exists ? snap.data() : null;
+      AUTH.profile = pr;
+      if (!pr) AUTH.error = "no-profile"; else if (pr.status !== "active") AUTH.error = "disabled"; else if (!profActive()) AUTH.error = "no-profile";
+    } catch (e) { AUTH.error = "profile-load"; }
+    AUTH.loaded = true;
+    if (profActive()) await onSignedIn(); else render();
+  });
+}
+async function onSignedIn() {
+  syncConnected = true;
+  if (isSuper()) {
+    reconcileFarmsWithCloud();
+    adminUnsub = db.collection("users").onSnapshot(snap => { adminUsers = snap.docs.map(d => Object.assign({ uid: d.id }, d.data())); if (S.tab === "admin") render(); }, e => console.error("users listener", e));
+    if (currentFarmId) reconcileFarmDataWithCloud(currentFarmId);
+    render();
+  } else {
+    const fid = AUTH.profile.farmId; let name = "";
+    try { const d = await db.collection("farms_registry").doc(fid).get(); if (d.exists) name = String((d.data() || {}).name || ""); } catch (e) {}
+    FARMS = [{ id: fid, name: name || fid }];   // owner sees only the assigned farm (not persisted)
+    openFarm(fid);
+  }
+}
+function doLogin() {
+  const e = document.getElementById("loginEmail").value.trim(), pw = document.getElementById("loginPass").value;
+  AUTH.email = e;
+  if (!e || !pw) { AUTH.error = "missing"; render(); return; }
+  AUTH.busy = true; AUTH.error = null; render();
+  auth.signInWithEmailAndPassword(e, pw).catch(err => { AUTH.busy = false; AUTH.error = (err && err.code) || "unknown"; render(); });
+}
+function doLogout() {
+  if (READONLY() && AUTH.profile.farmId) {   // owner's local copy is only a cache of the cloud: remove it on sign-out
+    Object.values(KEYS).forEach(k => localStorage.removeItem(`farmwise:${AUTH.profile.farmId}:${k}`));
+    localStorage.removeItem(`farmwise:${AUTH.profile.farmId}:safety-snapshot`);
+  }
+  if (auth) auth.signOut();
+}
+function renderLogin() {
+  const T = L(); const msg = AUTH.error ? (T.authErr[AUTH.error] || T.authErr.unknown) : "";
+  return `<div class="card" style="max-width:420px;margin:50px auto;"><h3 class="section">${T.loginTitle}</h3>
+    ${msg ? `<div class="alert">${msg}</div>` : ""}
+    ${AUTH.user ? `<button class="btn ghost" onclick="doLogout()">${T.logoutBtn}</button>` : `
+    <div class="field"><label>${T.loginEmail}</label><input id="loginEmail" type="email" autocomplete="username" value="${esc(AUTH.email)}"></div>
+    <div class="field"><label>${T.loginPassword}</label><input id="loginPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn" id="loginBtn" onclick="doLogin()" ${AUTH.busy ? "disabled" : ""}>${AUTH.busy ? T.loggingIn : T.loginBtn}</button>`}
+    <div class="muted" style="margin-top:12px;">${T.loginNote}</div></div>`;
+}
+function applyAuthUi() {
+  document.body.classList.toggle("readonly", READONLY());
+  if (!READONLY()) return;
+  const m = document.getElementById("main");
+  m.querySelectorAll("button,input,select").forEach(el => {
+    const oc = el.getAttribute("onclick") || "", ch = el.getAttribute("onchange") || "";
+    const keep = oc.includes("backupData") || oc.includes("window.print") || ch.includes("_report") || (el.closest(".choice") && !oc.includes("update"));
+    if (!keep) el.disabled = true;
+  });
+  m.insertAdjacentHTML("afterbegin", `<div class="note">${L().readonlyBanner}</div>`);
+}
+
+
 function detachDataSyncListeners() { dataSyncUnsubs.forEach(u => { try { u(); } catch(e) {} }); dataSyncUnsubs = []; }
 function detachAllSyncListeners() { detachDataSyncListeners(); if (farmsSyncUnsub) { try { farmsSyncUnsub(); } catch(e) {} farmsSyncUnsub = null; } }
 
@@ -215,24 +375,24 @@ function connectSync(config, { silent } = {}) {
   try {
     firebase.initializeApp(config);
     db = firebase.firestore();
+    auth = firebase.auth(); fbReady = true;
     db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-    syncConnected = true;
     syncError = null;
     SYNC_CONFIG = config;
     localStorage.setItem("farmwise:firebase-config", JSON.stringify(config));
-    reconcileFarmsWithCloud();
-    if (currentFarmId) reconcileFarmDataWithCloud(currentFarmId);
+    startAuth();
     render();
     return true;
   } catch (e) {
-    syncConnected = false;
+    syncConnected = false; fbReady = false;
     syncError = String(e && e.message || e);
     if (!silent) render();
     return false;
   }
 }
 function disconnectSync() {
-  detachAllSyncListeners();
+  detachAllSyncListeners(); if (adminUnsub) { adminUnsub(); adminUnsub = null; }
+  if (auth) { try { auth.signOut(); } catch (e) {} } fbReady = false; AUTH.user = null; AUTH.profile = null;
   syncConnected = false;
   db = null;
   localStorage.removeItem("farmwise:firebase-config");
@@ -255,7 +415,7 @@ function reconcileFarmsWithCloud() {
   .finally(() => {
     if (farmsSyncUnsub) farmsSyncUnsub();
     farmsSyncUnsub = col.onSnapshot(snap => {
-      const cloudFarms = snap.docs.map(d => ({ id: d.id, name: (d.data()||{}).name || "" }));
+      const cloudFarms = snap.docs.map(d => ({ id: d.id, name: String((d.data()||{}).name || "") })).filter(f => isSafeId(f.id));
       const localOnly = FARMS.filter(f => !cloudFarms.find(c => c.id === f.id));
       FARMS = [...cloudFarms, ...localOnly];
       localStorage.setItem("farmwise:farms", JSON.stringify(FARMS));
@@ -272,7 +432,7 @@ function reconcileFarmDataWithCloud(id) {
     ref.get().then(docSnap => {
       if (docSnap.exists) {
         // Cloud already has data for this field — it wins on first connect.
-        const val = (docSnap.data() || {}).value;
+        const val = sanitizeCollection(suffix, (docSnap.data() || {}).value);
         if (field === "settings") S.settings = Object.assign({}, DEFAULT_SETTINGS, val || {});
         else if (field === "bandi") S.bandi = val || DEFAULT_BANDI;
         else S[field] = val || [];
@@ -280,13 +440,13 @@ function reconcileFarmDataWithCloud(id) {
         render();
       } else {
         // Nothing in the cloud yet for this field — upload what's local.
-        ref.set({ value: S[field], updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(e => console.error("initial upload failed:", suffix, e));
+        if (!READONLY()) ref.set({ value: S[field], updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(e => console.error("initial upload failed:", suffix, e));
       }
     }).catch(e => console.error("reconcile get failed:", suffix, e))
     .finally(() => {
       const unsub = ref.onSnapshot(docSnap => {
         if (!docSnap.exists) return;
-        const val = (docSnap.data() || {}).value;
+        const val = sanitizeCollection(suffix, (docSnap.data() || {}).value);
         if (field === "settings") S.settings = Object.assign({}, DEFAULT_SETTINGS, val || {});
         else if (field === "bandi") S.bandi = val || DEFAULT_BANDI;
         else S[field] = val || [];
@@ -301,6 +461,7 @@ function reconcileFarmDataWithCloud(id) {
 // save() always writes locally first (instant, works offline), then also
 // pushes to the cloud if sync is connected.
 function save(suffix, value) {
+  if (READONLY()) return;   // farm owners are read-only (also enforced by Firestore rules)
   try { localStorage.setItem(farmStorageKey(suffix), JSON.stringify(value)); } catch(e) { console.error(e); }
   if (syncConnected && currentFarmId) {
     db.collection("farms_registry").doc(currentFarmId).collection("data").doc(suffix)
@@ -310,7 +471,7 @@ function save(suffix, value) {
 }
 
 // ---- Multi-farmer registry (not tied to any single farm's data) ----
-let FARMS = JSON.parse(localStorage.getItem("farmwise:farms") || "[]");
+let FARMS = cleanFarms(JSON.parse(localStorage.getItem("farmwise:farms") || "[]"));
 let currentFarmId = localStorage.getItem("farmwise:last-farm") || null;
 if (currentFarmId && !FARMS.find(f => f.id === currentFarmId)) currentFarmId = null;
 
@@ -341,6 +502,7 @@ function openFarm(id) {
   if (syncConnected) reconcileFarmDataWithCloud(id);
 }
 function switchFarmer() {
+  if (READONLY()) return;
   detachDataSyncListeners();
   currentFarmId = null;
   render();
@@ -358,9 +520,11 @@ function addFarm() {
   }
   openFarm(id);
 }
-function deleteFarm(id, name) {
+function deleteFarm(id) {
+  const fm = FARMS.find(f => f.id === id); const name = fm ? fm.name : "";
   if (!confirm(L().confirmDeleteFarm(name))) return;
   Object.values(KEYS).forEach(suffix => localStorage.removeItem(`farmwise:${id}:${suffix}`));
+  localStorage.removeItem(`farmwise:${id}:safety-snapshot`);
   FARMS = FARMS.filter(f => f.id !== id);
   localStorage.setItem("farmwise:farms", JSON.stringify(FARMS));
   if (currentFarmId === id) {
@@ -385,17 +549,15 @@ function farmAnimalCount(id) {
 }
 
 if (currentFarmId) loadFarmData();
-if (SYNC_CONFIG) connectSync(SYNC_CONFIG, { silent: true });
 
-const uid = () => Math.random().toString(36).slice(2, 10);
 const currency = (n) => (lang()==="ur" ? Math.round(Number(n)||0).toLocaleString("en-IN")+" روپے" : "Rs " + Math.round(Number(n) || 0).toLocaleString("en-IN"));
-const esc = (s) => String(s == null ? "" : s).replace(/"/g, "&quot;");
+const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 function allowedSpecies() {
   if (S.settings.species === "cow") return ["Cow"];
   if (S.settings.species === "buffalo") return ["Buffalo"];
   return ["Cow", "Buffalo"];
 }
-function daysAgoStr(n) { const d = new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+function daysAgoStr(n) { const d = new Date(); d.setDate(d.getDate()-n); return localDateStr(d); }
 
 // ================= LANGUAGE PACKS =================
 const SPECIES_LABEL = { en: { Cow:"Cow", Buffalo:"Buffalo" }, ur: { Cow:"گائے", Buffalo:"بھینس" } };
@@ -433,11 +595,29 @@ const TAB_META = {
   setup:     { icon:"⚙️", en:{nav:"Setup",title:"Setup",sub:"Bandi pricing rules and alert sensitivity"}, ur:{nav:"ترتیبات",title:"ترتیبات",sub:"بندی کی قیمت کے اصول اور الرٹ کی حساسیت"} },
 };
 const TAB_ORDER = ["dashboard","milk","feed","medical","rates","animals","accounts","report","setup"];
+TAB_META.admin = { icon:"🛡️", en:{nav:"Admin Panel",title:"Admin Panel",sub:"Farms, users, roles and access"}, ur:{nav:"ایڈمن پینل",title:"ایڈمن پینل",sub:"فارمز، صارفین، کردار اور رسائی"} };
 
 // Flat UI string table
 const STR = {
   en: {
     brand: "🐄 FarmWise Pro", brandSub: "Smart Management System",
+    loginTitle: "Sign in to FarmWise", loginEmail: "Email", loginPassword: "Password", loginBtn: "Sign in", loggingIn: "Signing in…", logoutBtn: "Sign out",
+    loginNote: "Accounts are created by your administrator. Sign-in needs the internet the first time; afterwards you stay signed in.", checkingSession: "Checking your session…",
+    authErr: { "auth/invalid-credential": "Incorrect email or password.", "auth/wrong-password": "Incorrect email or password.", "auth/user-not-found": "Incorrect email or password.", "auth/invalid-email": "Please enter a valid email address.", "auth/too-many-requests": "Too many attempts. Please wait a few minutes and try again.", "auth/network-request-failed": "No internet connection. Sign-in needs the internet.", "auth/user-disabled": "This account has been disabled.", missing: "Enter your email and password.", "no-profile": "Your account has no FarmWise profile yet. Ask your administrator.", disabled: "Your access has been disabled. Contact your administrator.", "profile-load": "Could not load your profile. Check your connection and try again.", unknown: "Sign-in failed. Please try again." },
+    readonlyBanner: "Read-only access: you can view this farm's dashboard, records and reports, but not change them.", roleSuper: "Super Admin", roleOwner: "Farm Owner", adminTab: "🛡️ Admin Panel",
+    adminCaps: "Works here: view farms and users, create farms, create/update a user's profile (role, farm, active/disabled). Needs the Firebase Console or a backend (not built): creating or deleting login accounts and disabling the login itself. A disabled profile loses all data access immediately.",
+    adminFarms: (n) => `Farms (${n})`, adminNewFarm: "New farm name", adminCreateFarmBtn: "Create farm", adminUsers: (n) => `Users (${n})`, adminYou: "you", adminRole: "Role", adminFarm: "Farm", adminStatus: "Status",
+    statusActive: "Active", statusDisabled: "Disabled", adminSave: "Save changes", adminAddProfile: "Add a user profile", adminAddProfileHelp: "First create the login in Firebase Console → Authentication, then paste its UID and email here.",
+    adminUid: "User UID", adminEmail: "Email", adminAddBtn: "Save profile", adminBack: "← Back", adminSaved: "Saved.", adminFail: "Not saved: ", adminNeedFarm: "A Farm Owner must be assigned to a farm.", adminNeedFields: "Enter the UID and email.", adminBadUid: "That UID contains characters that are not allowed.",
+    demoBlocked: "Demo data can only be loaded into an empty farm that is not synced. Create a separate demo farmer instead.",
+    clearCloudWarn: "Sync is ON. Clearing will also delete this farm's data from the cloud and from EVERY connected device. Are you absolutely sure?",
+    snapTitle: "🛟 Recovery — last safety snapshot", snapRestoreBtn: "Restore last safety snapshot",
+    snapInfo: (dt, farm, c) => `Saved ${dt} · Farm: ${farm} · ${c.ledger} milk entries, ${c.animals} animals, ${c.medical} medical events, ${c.feedItems} feed items`,
+    snapConfirm: (dt, farm) => `Restore the snapshot saved ${dt} for "${farm}"? This replaces ALL current data in this farm. The current data will first be kept as a new safety snapshot.`,
+    snapInvalid: "The safety snapshot is damaged or invalid and was not restored. Your current data is unchanged.",
+    snapOtherFarm: "This snapshot belongs to a different farm and cannot be restored here.",
+    snapDone: "Safety snapshot restored. The data from just before recovery is kept as the new snapshot.",
+    syncSecurityWarn: "Cloud data is protected by sign-in only after the FarmWise Firestore security rules (firestore.rules) are published in your Firebase project. Use fictional test data until then.",
     loadDemo: "📥 Load Demo", clearAll: "🗑️ Clear All", backup: "⬇️ Backup", restore: "⬆️ Restore",
     emptyDashNote: 'This dashboard is empty because no data has been entered yet. Click <b>Load Demo</b> above to see it fully populated with sample records, or head to Milk / Feed / Medical / Animals to start entering your real farm data.',
     kpiTotalMilk: "Total Milk (30 Days)", kpiTotalRevenue: "Total Revenue", kpiFeedCost: "Feed Cost",
@@ -536,6 +716,23 @@ const STR = {
   },
   ur: {
     brand: "🐄 فارم وائز پرو", brandSub: "سمارٹ مینجمنٹ سسٹم",
+    loginTitle: "فارم وائز میں سائن اِن کریں", loginEmail: "ای میل", loginPassword: "پاس ورڈ", loginBtn: "سائن اِن", loggingIn: "سائن اِن ہو رہا ہے…", logoutBtn: "سائن آؤٹ",
+    loginNote: "اکاؤنٹ آپ کا ایڈمنسٹریٹر بناتا ہے۔ پہلی بار سائن اِن کے لیے انٹرنیٹ چاہیے؛ اس کے بعد آپ سائن اِن رہتے ہیں۔", checkingSession: "آپ کا سیشن چیک ہو رہا ہے…",
+    authErr: { "auth/invalid-credential": "ای میل یا پاس ورڈ غلط ہے۔", "auth/wrong-password": "ای میل یا پاس ورڈ غلط ہے۔", "auth/user-not-found": "ای میل یا پاس ورڈ غلط ہے۔", "auth/invalid-email": "براہ کرم درست ای میل درج کریں۔", "auth/too-many-requests": "بہت زیادہ کوششیں۔ چند منٹ بعد دوبارہ کوشش کریں۔", "auth/network-request-failed": "انٹرنیٹ نہیں ہے۔ سائن اِن کے لیے انٹرنیٹ چاہیے۔", "auth/user-disabled": "یہ اکاؤنٹ غیر فعال کر دیا گیا ہے۔", missing: "ای میل اور پاس ورڈ درج کریں۔", "no-profile": "آپ کے اکاؤنٹ کا ابھی فارم وائز پروفائل نہیں بنا۔ اپنے ایڈمنسٹریٹر سے رابطہ کریں۔", disabled: "آپ کی رسائی بند کر دی گئی ہے۔ ایڈمنسٹریٹر سے رابطہ کریں۔", "profile-load": "آپ کا پروفائل لوڈ نہیں ہو سکا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔", unknown: "سائن اِن ناکام ہوا۔ دوبارہ کوشش کریں۔" },
+    readonlyBanner: "صرف دیکھنے کی رسائی: آپ اس فارم کا ڈیش بورڈ، ریکارڈ اور رپورٹس دیکھ سکتے ہیں، تبدیل نہیں کر سکتے۔", roleSuper: "سپر ایڈمن", roleOwner: "فارم مالک", adminTab: "🛡️ ایڈمن پینل",
+    adminCaps: "یہاں ممکن ہے: فارمز اور صارفین دیکھنا، فارم بنانا، صارف کا پروفائل (کردار، فارم، فعال/غیر فعال) بنانا یا تبدیل کرنا۔ فائر بیس کنسول یا بیک اینڈ درکار ہے (ابھی نہیں بنا): لاگ اِن اکاؤنٹ بنانا یا حذف کرنا اور لاگ اِن خود بند کرنا۔ غیر فعال پروفائل کی ڈیٹا تک رسائی فوراً ختم ہو جاتی ہے۔",
+    adminFarms: (n) => `فارمز (${n})`, adminNewFarm: "نئے فارم کا نام", adminCreateFarmBtn: "فارم بنائیں", adminUsers: (n) => `صارفین (${n})`, adminYou: "آپ", adminRole: "کردار", adminFarm: "فارم", adminStatus: "حالت",
+    statusActive: "فعال", statusDisabled: "غیر فعال", adminSave: "تبدیلیاں محفوظ کریں", adminAddProfile: "صارف پروفائل شامل کریں", adminAddProfileHelp: "پہلے فائر بیس کنسول ← Authentication میں لاگ اِن بنائیں، پھر اس کا UID اور ای میل یہاں درج کریں۔",
+    adminUid: "صارف UID", adminEmail: "ای میل", adminAddBtn: "پروفائل محفوظ کریں", adminBack: "← واپس", adminSaved: "محفوظ ہو گیا۔", adminFail: "محفوظ نہیں ہوا: ", adminNeedFarm: "فارم مالک کو کسی فارم سے منسلک کرنا ضروری ہے۔", adminNeedFields: "UID اور ای میل درج کریں۔", adminBadUid: "اس UID میں غیر مجاز حروف ہیں۔",
+    demoBlocked: "نمونہ ڈیٹا صرف خالی اور غیر ہم آہنگ فارم میں لوڈ کیا جا سکتا ہے۔ اس کے لیے الگ نمونہ کسان شامل کریں۔",
+    clearCloudWarn: "ہم آہنگی آن ہے۔ صاف کرنے سے اس فارم کا ڈیٹا کلاؤڈ سے اور جڑی ہوئی ہر ڈیوائس سے بھی حذف ہو جائے گا۔ کیا آپ کو یقین ہے؟",
+    snapTitle: "🛟 بحالی — آخری حفاظتی نقل", snapRestoreBtn: "آخری حفاظتی نقل بحال کریں",
+    snapInfo: (dt, farm, c) => `محفوظ شدہ ${dt} · فارم: ${farm} · ${c.ledger} دودھ کے اندراجات، ${c.animals} جانور، ${c.medical} طبی واقعات، ${c.feedItems} خوراک آئٹمز`,
+    snapConfirm: (dt, farm) => `"${farm}" کی ${dt} کو محفوظ شدہ نقل بحال کریں؟ اس سے اس فارم کا موجودہ تمام ڈیٹا تبدیل ہو جائے گا۔ موجودہ ڈیٹا پہلے نئی حفاظتی نقل کے طور پر محفوظ کیا جائے گا۔`,
+    snapInvalid: "حفاظتی نقل خراب یا غیر درست ہے اس لیے بحال نہیں کی گئی۔ آپ کا موجودہ ڈیٹا تبدیل نہیں ہوا۔",
+    snapOtherFarm: "یہ نقل کسی دوسرے فارم کی ہے اور یہاں بحال نہیں کی جا سکتی۔",
+    snapDone: "حفاظتی نقل بحال ہو گئی۔ بحالی سے پہلے کا ڈیٹا نئی حفاظتی نقل کے طور پر محفوظ ہے۔",
+    syncSecurityWarn: "کلاؤڈ ڈیٹا صرف اسی وقت سائن اِن سے محفوظ ہے جب فارم وائز کے فائر اسٹور سیکیورٹی رولز (firestore.rules) آپ کے فائر بیس پراجیکٹ میں شائع ہوں۔ تب تک صرف فرضی ٹیسٹ ڈیٹا استعمال کریں۔",
     loadDemo: "📥 نمونہ ڈیٹا لوڈ کریں", clearAll: "🗑️ سب کچھ صاف کریں", backup: "⬇️ بیک اپ", restore: "⬆️ بحال کریں",
     emptyDashNote: 'یہ ڈیش بورڈ اس لیے خالی ہے کیونکہ ابھی تک کوئی ڈیٹا درج نہیں کیا گیا۔ نمونہ ڈیٹا سے بھرا ہوا ڈیش بورڈ دیکھنے کے لیے اوپر <b>نمونہ ڈیٹا لوڈ کریں</b> پر کلک کریں، یا اپنے فارم کا حقیقی ریکارڈ درج کرنے کے لیے دودھ / خوراک / طبی / جانور کے سیکشن میں جائیں۔',
     kpiTotalMilk: "کل دودھ (30 دن)", kpiTotalRevenue: "کل آمدنی", kpiFeedCost: "خوراک کی لاگت",
@@ -657,19 +854,19 @@ function chunkAverage(dailyCombined, size) {
 }
 function monthlyAverages(dailyCombined) {
   const byMonth = {};
-  dailyCombined.forEach(r=>{ const m=new Date(r.date).getMonth(); (byMonth[m]=byMonth[m]||[]).push(r); });
+  dailyCombined.forEach(r=>{ const m=Number(String(r.date).slice(5,7))-1; (byMonth[m]=byMonth[m]||[]).push(r); });
   return MONTH_NAMES[lang()].map((name,i)=>{ const e=byMonth[i]; if(!e||!e.length) return {name,hasData:false};
     return {name,hasData:true,count:e.length,avg:e.reduce((s,r)=>s+r.avg,0)/e.length}; });
 }
 function yearlyAverages(dailyCombined) {
   const byYear = {};
-  dailyCombined.forEach(r=>{ const y=new Date(r.date).getFullYear(); (byYear[y]=byYear[y]||[]).push(r); });
+  dailyCombined.forEach(r=>{ const y=Number(String(r.date).slice(0,4)); (byYear[y]=byYear[y]||[]).push(r); });
   return Object.keys(byYear).sort().map(y => ({ year: y, avg: byYear[y].reduce((s,r)=>s+r.avg,0)/byYear[y].length, count: byYear[y].length }));
 }
 
 // ================= NAV =================
 function renderNav() {
-  if (!currentFarmId) {
+  if (!currentFarmId || authGated()) {
     document.getElementById("navlist").innerHTML = "";
   } else {
     const farm = FARMS.find(f => f.id === currentFarmId);
@@ -682,8 +879,14 @@ function renderNav() {
        <button onclick="switchFarmer()" style="width:100%;text-align:${lang()==='ur'?'right':'left'};background:rgba(255,255,255,0.08);border:none;color:#fff;padding:9px 12px;font-size:12.5px;border-radius:8px;margin:2px 0 10px;cursor:pointer;font-family:inherit;">${L().switchFarmer}</button>`
       + navHtml;
   }
+  if (fbReady && profActive()) {
+    const nl = document.getElementById("navlist");
+    if (READONLY()) { const b = nl.querySelector('button[onclick="switchFarmer()"]'); if (b) b.remove(); }
+    nl.insertAdjacentHTML("beforeend", `<div style="padding:12px;border-top:1px solid rgba(255,255,255,0.15);margin-top:10px;font-size:11.5px;"><div style="opacity:.8;word-break:break-all;">${esc(AUTH.user ? AUTH.user.email : "")}</div><div style="opacity:.6;margin-bottom:8px;">${isSuper() ? L().roleSuper : L().roleOwner}</div>${isSuper() ? `<button class="${S.tab==="admin"?"active":""}" onclick="setTab('admin')">${L().adminTab}</button>` : ""}<button onclick="doLogout()">${L().logoutBtn}</button></div>`);
+  }
   document.getElementById("brandText").textContent = L().brand;
   document.getElementById("brandSub").textContent = L().brandSub;
+  document.getElementById("appVersion").textContent = "v " + APP_VERSION;
   document.getElementById("langBtnEn").classList.toggle("active", lang()==="en");
   document.getElementById("langBtnUr").classList.toggle("active", lang()==="ur");
   document.documentElement.dir = lang()==="ur" ? "rtl" : "ltr";
@@ -712,7 +915,7 @@ function renderFarmSelect() {
         </div>
         <div style="display:flex;gap:8px;">
           <button class="abtn light" onclick="openFarm('${f.id}')">${T.openFarm}</button>
-          <button class="abtn danger" onclick="deleteFarm('${f.id}', '${esc(f.name).replace(/'/g, "\\'")}')">${T.delete}</button>
+          <button class="abtn danger" onclick="deleteFarm('${f.id}')">${T.delete}</button>
         </div>
       </div>
     `).join("")}
@@ -724,10 +927,60 @@ function renderFarmSelect() {
   `;
 }
 
+// ================= ADMIN PANEL (Super Admin only; every write is re-checked by firestore.rules) =================
+function renderAdmin() {
+  const T = L(); const users = adminUsers.filter(u => isSafeId(u.uid));
+  const farmOpts = (sel) => `<option value="">—</option>` + FARMS.map(f => `<option value="${f.id}" ${f.id === sel ? "selected" : ""}>${esc(f.name)}</option>`).join("");
+  const roleOpts = (sel) => ROLES.map(r => `<option value="${r}" ${r === sel ? "selected" : ""}>${r === "super_admin" ? T.roleSuper : T.roleOwner}</option>`).join("");
+  const statOpts = (sel) => ["active", "disabled"].map(x => `<option value="${x}" ${x === sel ? "selected" : ""}>${x === "active" ? T.statusActive : T.statusDisabled}</option>`).join("");
+  return `<div class="note">${T.adminCaps}</div>
+    <div class="card"><h3 class="section">${T.adminFarms(FARMS.length)}</h3>
+      ${FARMS.map(f => `<div class="row"><div><div style="font-size:13px;font-weight:700;">${esc(f.name)}</div><div class="muted">${esc(f.id)} · ${users.filter(u => u.farmId === f.id).map(u => esc(u.email)).join(", ") || "—"}</div></div></div>`).join("") || `<div class="empty">—</div>`}
+      <div class="field" style="margin-top:12px;"><label>${T.adminNewFarm}</label><input id="adminFarmName"></div>
+      <button class="btn" onclick="adminCreateFarm()">${T.adminCreateFarmBtn}</button></div>
+    <div class="card"><h3 class="section">${T.adminUsers(users.length)}</h3>
+      ${users.map(u => { const dis = AUTH.user && u.uid === AUTH.user.uid ? "disabled" : ""; return `<div style="border-bottom:1px solid var(--hairline);padding:12px 0;">
+        <div style="font-size:13px;font-weight:700;">${esc(u.email)} ${dis ? `<span class="muted">(${T.adminYou})</span>` : ""}</div><div class="muted" style="margin-bottom:8px;">${esc(u.uid)}</div>
+        <div class="grid2"><div class="field"><label>${T.adminRole}</label><select id="ur_role_${u.uid}" ${dis}>${roleOpts(u.role)}</select></div>
+        <div class="field"><label>${T.adminFarm}</label><select id="ur_farm_${u.uid}" ${dis}>${farmOpts(u.farmId)}</select></div></div>
+        <div class="field"><label>${T.adminStatus}</label><select id="ur_status_${u.uid}" ${dis}>${statOpts(u.status)}</select></div>
+        <button class="btn" ${dis} onclick="adminSaveUser('${u.uid}')">${T.adminSave}</button></div>`; }).join("") || `<div class="empty">—</div>`}</div>
+    <div class="card"><h3 class="section">${T.adminAddProfile}</h3><div class="muted" style="margin-bottom:10px;">${T.adminAddProfileHelp}</div>
+      <div class="grid2"><div class="field"><label>${T.adminUid}</label><input id="np_uid"></div><div class="field"><label>${T.adminEmail}</label><input id="np_email" type="email"></div></div>
+      <div class="grid2"><div class="field"><label>${T.adminRole}</label><select id="np_role">${roleOpts("farm_owner")}</select></div><div class="field"><label>${T.adminFarm}</label><select id="np_farm">${farmOpts("")}</select></div></div>
+      <div class="field"><label>${T.adminStatus}</label><select id="np_status">${statOpts("active")}</select></div>
+      <button class="btn" onclick="adminAddProfile()">${T.adminAddBtn}</button></div>
+    <button class="abtn light" onclick="S.tab='dashboard';render();">${T.adminBack}</button>`;
+}
+function adminWrite(promise) { promise.then(() => alert(L().adminSaved)).catch(e => alert(L().adminFail + ((e && e.code) || e))); }
+function adminProfileFields(role, farm, status) { return { role, farmId: role === "farm_owner" ? farm : null, status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }; }
+function adminSaveUser(id) {
+  if (!isSuper() || !isSafeId(id)) return;
+  const g = (k) => document.getElementById(`ur_${k}_${id}`).value, role = g("role"), farm = g("farm"), status = g("status");
+  if (role === "farm_owner" && !farm) { alert(L().adminNeedFarm); return; }
+  adminWrite(db.collection("users").doc(id).update(adminProfileFields(role, farm, status)));
+}
+function adminAddProfile() {
+  if (!isSuper()) return;
+  const v = (id) => document.getElementById(id).value.trim(), puid = v("np_uid"), email = v("np_email"), role = v("np_role"), farm = v("np_farm");
+  if (!puid || !email) { alert(L().adminNeedFields); return; }
+  if (!isSafeId(puid)) { alert(L().adminBadUid); return; }
+  if (role === "farm_owner" && !farm) { alert(L().adminNeedFarm); return; }
+  adminWrite(db.collection("users").doc(puid).set(Object.assign({ uid: puid, email, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, adminProfileFields(role, farm, v("np_status")))));
+}
+function adminCreateFarm() {
+  if (!isSuper()) return;
+  const name = document.getElementById("adminFarmName").value.trim(); if (!name) return;
+  adminWrite(db.collection("farms_registry").doc(uid()).set({ name, createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
+}
+
 // ================= RENDER DISPATCH =================
-function render() {
+function render() { renderCore(); applyAuthUi(); }
+function renderCore() {
   renderNav();
   const m = document.getElementById("main");
+  if (authGated()) { m.innerHTML = AUTH.loaded ? renderLogin() : `<div class="card">${L().checkingSession}</div>`; return; }
+  if (isSuper() && S.tab === "admin") { m.innerHTML = pageHeader() + renderAdmin(); return; }
   if (!currentFarmId) { m.innerHTML = renderFarmSelect(); return; }
   if (S.tab === "dashboard") m.innerHTML = pageHeader(`<button class="abtn light" onclick="backupData()">${L().backup}</button><button class="abtn light" onclick="document.getElementById('restoreFile').click()">${L().restore}</button><input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreData(this.files[0])"><button class="abtn light" onclick="loadDemoData()">${L().loadDemo}</button><button class="abtn danger" onclick="clearAllData()">${L().clearAll}</button>`) + renderDashboard();
   else if (S.tab === "rates") m.innerHTML = pageHeader() + renderRates();
@@ -939,10 +1192,10 @@ function renderAlerts() {
     const pct=((last.litres-prev.litres)/prev.litres)*100;
     if (pct <= -S.settings.alertDropPct) {
       cards.push({ cls:"", icon:"🔻", title:T.milkDown(esc(tag), Math.abs(pct).toFixed(0)),
-        detail:T.milkChangeDetail(prev.date,prev.litres,last.date,last.litres,T.beyondThreshold(S.settings.alertDropPct)) });
+        detail:T.milkChangeDetail(esc(prev.date),esc(prev.litres),esc(last.date),esc(last.litres),T.beyondThreshold(S.settings.alertDropPct)) });
     } else if (pct >= S.settings.alertDropPct) {
       cards.push({ cls:"good", icon:"📈", title:T.milkUp(esc(tag), pct.toFixed(0)),
-        detail:T.milkChangeDetail(prev.date,prev.litres,last.date,last.litres,T.goodImprovement) });
+        detail:T.milkChangeDetail(esc(prev.date),esc(prev.litres),esc(last.date),esc(last.litres),T.goodImprovement) });
     }
   });
   S.feedItems.forEach(f=>{
@@ -957,7 +1210,7 @@ function renderAlerts() {
     const last = lastTestByTag[a.tag];
     if (!last || last < overdueLimit) {
       cards.push({ cls:"info", icon:"🗓️", title:T.testDueTitle(esc(a.tag)),
-        detail: last ? T.testDueDetailWithDate(last, S.settings.testIntervalDays) : T.testDueDetailNone });
+        detail: last ? T.testDueDetailWithDate(esc(last), S.settings.testIntervalDays) : T.testDueDetailNone });
     }
   });
   if (!cards.length) return "";
@@ -976,7 +1229,7 @@ function backupData() {
   const blob = new Blob([JSON.stringify(payload,null,2)], { type:"application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = `farmwise-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.href = url; a.download = `farmwise-backup-${localDateStr(new Date())}.json`;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
   alert(L().backupSavedMsg);
@@ -989,6 +1242,8 @@ function restoreData(file) {
     try { data = JSON.parse(reader.result); } catch(e) { alert(L().invalidBackup); return; }
     if (!data || !data._farmwise_backup) { alert(L().invalidBackup); return; }
     if (!confirm(L().confirmRestore)) return;
+    saveSafetySnapshot();
+    data = sanitizeBackup(data);
     S.bandi = data.bandi || DEFAULT_BANDI; S.rates = data.rates || []; S.animals = data.animals || [];
     S.ledger = data.ledger || []; S.feedItems = data.feedItems || []; S.feedUsage = data.feedUsage || [];
     S.medical = data.medical || []; S.tests = data.tests || [];
@@ -1004,9 +1259,10 @@ function restoreData(file) {
   reader.readAsText(file);
 }
 function loadDemoData() {
+  if (syncConnected || [S.ledger, S.animals, S.feedItems, S.feedUsage, S.medical, S.tests].some(a => a.length > 0)) { alert(L().demoBlocked); return; }
   if (!confirm(L().confirmLoadDemo)) return;
   const today = new Date();
-  const dateStr = (offset) => { const d = new Date(today); d.setDate(d.getDate()-offset); return d.toISOString().slice(0,10); };
+  const dateStr = (offset) => { const d = new Date(today); d.setDate(d.getDate()-offset); return localDateStr(d); };
   let m = { Cow:245, Buffalo:278 }, e = { Cow:250, Buffalo:282 };
   for (let i=30;i>=0;i--) {
     const d = dateStr(i);
@@ -1070,10 +1326,50 @@ function loadDemoData() {
 }
 function clearAllData() {
   if (!confirm(L().confirmClearAll)) return;
+  if (syncConnected && !confirm(L().clearCloudWarn)) return;
+  saveSafetySnapshot();
   Object.values(KEYS).forEach(k => localStorage.removeItem(farmStorageKey(k)));
   S = { bandi: DEFAULT_BANDI, rates: [], animals: [], ledger: [], feedItems: [], feedUsage: [], medical: [], tests: [],
     parties: [], payments: [], feedPurchases: [], settings: Object.assign({}, DEFAULT_SETTINGS), tab: "dashboard" };
+  if (syncConnected) Object.entries(KEYS).forEach(([field, suffix]) => save(suffix, S[field]));
   render();
+}
+
+
+// ---- Restore last safety snapshot (Phase 1b) ----
+function snapTime(iso) { return new Date(iso).toLocaleString("en-GB"); }
+function readSafetySnapshot() {
+  try {
+    const raw = localStorage.getItem(`farmwise:${currentFarmId}:safety-snapshot`);
+    if (!raw) return null;
+    const snap = JSON.parse(raw);
+    if (!snap || typeof snap !== "object" || Array.isArray(snap) || isNaN(Date.parse(snap.savedAt))) return { invalid: true };
+    if (snap.farmId && snap.farmId !== currentFarmId) return { otherFarm: true };
+    for (const k of Object.keys(KEYS)) {
+      const v = snap[k];
+      if (v === undefined) continue;
+      const isObj = typeof v === "object" && v !== null && !Array.isArray(v);
+      if ((k === "bandi" || k === "settings") ? !isObj : !Array.isArray(v)) return { invalid: true };
+    }
+    return { snap };
+  } catch (e) { return { invalid: true }; }
+}
+function restoreSafetySnapshot() {
+  const res = readSafetySnapshot();
+  if (!res) return;
+  if (res.otherFarm) { alert(L().snapOtherFarm); return; }
+  if (res.invalid) { alert(L().snapInvalid); return; }
+  const farm = FARMS.find(f => f.id === currentFarmId);
+  if (!confirm(L().snapConfirm(snapTime(res.snap.savedAt), farm ? farm.name : ""))) return;
+  const data = sanitizeBackup(res.snap);   // snapshot is already in memory and validated
+  saveSafetySnapshot();                    // keep the data as it is right now before recovery
+  Object.keys(KEYS).forEach(f => {
+    if (f === "bandi") S.bandi = data.bandi || DEFAULT_BANDI;
+    else if (f === "settings") S.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
+    else S[f] = data[f] || [];
+  });
+  Object.entries(KEYS).forEach(([f, suffix]) => save(suffix, S[f]));
+  alert(L().snapDone); render();
 }
 
 // ================= SETUP =================
@@ -1106,14 +1402,21 @@ function renderSetup() {
           <div><div class="pill-title">${cat.label}</div><div class="pill-desc">${cat.desc}</div></div></div>`).join("")}</div>`;
   };
 
+  const snapRes = readSafetySnapshot();
+  const snapFarm = FARMS.find(f => f.id === currentFarmId);
+  const snapshotCard = !snapRes ? "" : `<div class="card"><h3 class="section">${T.snapTitle}</h3>` + (snapRes.snap
+    ? `<div class="muted" style="margin-bottom:12px;">${T.snapInfo(snapTime(snapRes.snap.savedAt), esc(snapFarm ? snapFarm.name : ""), { ledger:(snapRes.snap.ledger||[]).length, animals:(snapRes.snap.animals||[]).length, medical:(snapRes.snap.medical||[]).length, feedItems:(snapRes.snap.feedItems||[]).length })}</div><button class="btn" onclick="restoreSafetySnapshot()">${T.snapRestoreBtn}</button>`
+    : `<div class="note" style="background:var(--red-bg);border-left-color:var(--red);">${snapRes.otherFarm ? T.snapOtherFarm : T.snapInvalid}</div>`) + `</div>`;
   const syncCard = syncConnected ? `
     <div class="card">
       <h3 class="section">${T.syncTitle}</h3>
+      <div class="note">${T.syncSecurityWarn}</div>
       <div class="note" style="background:var(--green-bg);border-left-color:var(--green);">${T.syncConnected}</div>
       <button class="btn ghost" onclick="disconnectSync()">${T.syncDisconnect}</button>
     </div>` : `
     <div class="card">
       <h3 class="section">${T.syncTitle}</h3>
+      <div class="note">${T.syncSecurityWarn}</div>
       <div class="muted" style="margin-bottom:14px;">${T.syncIntro}</div>
       ${syncError ? `<div class="note" style="background:var(--red-bg);border-left-color:var(--red);">${T.syncError}: ${esc(syncError)}</div>` : ""}
       <div class="field"><label>apiKey</label><input id="syncApiKey" placeholder="AIzaSy..."></div>
@@ -1126,6 +1429,7 @@ function renderSetup() {
     </div>`;
 
   return `
+    ${snapshotCard}
     ${syncCard}
     <div class="card">
       <h3 class="section">${T.whatMilk}</h3>
@@ -1146,8 +1450,8 @@ function renderSetup() {
     ${visibleKeys.map(pricingBlock).join("")}
   `;
 }
-function updateBandi(key, field, value) { if (field!=="pricingMode") value=Number(value); S.bandi={...S.bandi,[key]:{...S.bandi[key],[field]:value}}; save(KEYS.bandi,S.bandi); render(); }
-function updateSetting(field, value) { S.settings={...S.settings,[field]:value}; save(KEYS.settings,S.settings); render(); }
+function updateBandi(key, field, value) { if (READONLY()) return; if (field!=="pricingMode") value=Number(value); S.bandi={...S.bandi,[key]:{...S.bandi[key],[field]:value}}; save(KEYS.bandi,S.bandi); render(); }
+function updateSetting(field, value) { if (READONLY()) return; S.settings={...S.settings,[field]:value}; save(KEYS.settings,S.settings); render(); }
 function connectSyncFromForm() {
   const v = id => (document.getElementById(id) || {}).value || "";
   const config = {
@@ -1181,16 +1485,16 @@ function renderRates() {
     </div>
     <div class="card">
       <h3 class="section">${T.rateLog(S.rates.length)}</h3>
-      ${S.rates.length===0 ? `<div class="empty">${T.noRatesYet}</div>` : S.rates.map(r=>`<div class="row"><div><div style="font-size:13px;">${r.date} · ${SPECIES_LABEL[lang()][r.species]}</div><div style="font-size:11.5px;color:var(--text-muted);">${T.morningWord} ${r.morning} · ${T.eveningWord} ${r.evening}</div></div><button class="del" onclick="delRate('${r.id}')">${T.delete}</button></div>`).join("")}
+      ${S.rates.length===0 ? `<div class="empty">${T.noRatesYet}</div>` : S.rates.map(r=>`<div class="row"><div><div style="font-size:13px;">${esc(r.date)} · ${SPECIES_LABEL[lang()][r.species]}</div><div style="font-size:11.5px;color:var(--text-muted);">${T.morningWord} ${r.morning} · ${T.eveningWord} ${r.evening}</div></div><button class="del" onclick="delRate('${r.id}')">${T.delete}</button></div>`).join("")}
     </div>
     <div class="card">
       <h3 class="section">${T.rateAveragesTitle}</h3>
       ${allowed.length>1 ? `<div class="choice">${allowed.map(s=>`<button class="${viewSpecies===s?'active':''}" onclick="window._viewSpecies='${s}';render();">${SPECIES_LABEL[lang()][s]}</button>`).join("")}</div>` : ""}
       ${speciesRates.length===0 ? `<div class="empty">${T.noSpeciesRatesYet(SPECIES_LABEL[lang()][viewSpecies])}</div>` : `
         <div style="font-size:12px;font-weight:700;margin-bottom:6px;">${T.avg5}</div>
-        <div style="margin-bottom:18px;">${b5.map(b=>`<div class="row" style="padding:6px 0;"><span class="muted">${b.label} (${b.count})</span><span>${b.avg.toFixed(1)} ${T.perMun}</span></div>`).join("")}</div>
+        <div style="margin-bottom:18px;">${b5.map(b=>`<div class="row" style="padding:6px 0;"><span class="muted">${esc(b.label)} (${b.count})</span><span>${b.avg.toFixed(1)} ${T.perMun}</span></div>`).join("")}</div>
         <div style="font-size:12px;font-weight:700;margin-bottom:6px;">${T.avg10}</div>
-        <div style="margin-bottom:18px;">${b10.map(b=>`<div class="row" style="padding:6px 0;"><span class="muted">${b.label} (${b.count})</span><span>${b.avg.toFixed(1)} ${T.perMun}</span></div>`).join("")}</div>
+        <div style="margin-bottom:18px;">${b10.map(b=>`<div class="row" style="padding:6px 0;"><span class="muted">${esc(b.label)} (${b.count})</span><span>${b.avg.toFixed(1)} ${T.perMun}</span></div>`).join("")}</div>
         <div style="font-size:12px;font-weight:700;margin-bottom:6px;">${T.avgMonthly}</div>
         <div style="margin-bottom:18px;">${months.map(mo=>`<div class="row" style="padding:6px 0;"><span class="muted">${mo.name}</span><span style="${mo.hasData?'':'color:#CBD5D1;'}">${mo.hasData?`${mo.avg.toFixed(1)} ${T.perMun} (${mo.count})`:T.noData}</span></div>`).join("")}</div>
         <div style="font-size:12px;font-weight:700;margin-bottom:6px;">${T.avgYearly}</div>
@@ -1236,7 +1540,7 @@ function renderMilk() {
     </div>
     <div class="card">
       <h3 class="section">${T.ledgerTitle(S.ledger.length)}</h3>
-      ${S.ledger.length===0 ? `<div class="empty">${T.noMilkEntries}</div>` : S.ledger.slice(0,60).map(l=>`<div class="row"><div><div style="font-size:13px;">${l.date} · ${SPECIES_LABEL[lang()][l.species]} · ${SESSION_LABEL[lang()][l.session]}${l.buyerId ? ` · ${esc((S.parties.find(p=>p.id===l.buyerId)||{}).name||"")}` : ""}</div><div style="font-size:11.5px;color:var(--text-muted);">${T.munTotal(l.given.toFixed(2), currency(l.total))}</div></div><button class="del" onclick="delMilk('${l.id}')">${T.delete}</button></div>`).join("")}
+      ${S.ledger.length===0 ? `<div class="empty">${T.noMilkEntries}</div>` : S.ledger.slice(0,60).map(l=>`<div class="row"><div><div style="font-size:13px;">${esc(l.date)} · ${SPECIES_LABEL[lang()][l.species]} · ${SESSION_LABEL[lang()][l.session]}${l.buyerId ? ` · ${esc((S.parties.find(p=>p.id===l.buyerId)||{}).name||"")}` : ""}</div><div style="font-size:11.5px;color:var(--text-muted);">${T.munTotal(l.given.toFixed(2), currency(l.total))}</div></div><button class="del" onclick="delMilk('${l.id}')">${T.delete}</button></div>`).join("")}
     </div>
   `;
 }
@@ -1312,7 +1616,7 @@ function renderFeed() {
     </div>
     <div class="card">
       <h3 class="section">${T.usageLog(S.feedUsage.length)}</h3>
-      ${S.feedUsage.length===0 ? `<div class="empty">${T.noUsageYet}</div>` : S.feedUsage.slice(0,60).map(u=>`<div class="row"><div><div style="font-size:13px;">${u.date} · ${esc(u.itemName)}</div><div style="font-size:11.5px;color:var(--text-muted);">${T.usageLine(u.qty, currency(u.cost))}</div></div><button class="del" onclick="delFeedUsage('${u.id}')">${T.delete}</button></div>`).join("")}
+      ${S.feedUsage.length===0 ? `<div class="empty">${T.noUsageYet}</div>` : S.feedUsage.slice(0,60).map(u=>`<div class="row"><div><div style="font-size:13px;">${esc(u.date)} · ${esc(u.itemName)}</div><div style="font-size:11.5px;color:var(--text-muted);">${T.usageLine(u.qty, currency(u.cost))}</div></div><button class="del" onclick="delFeedUsage('${u.id}')">${T.delete}</button></div>`).join("")}
     </div>
   `;
 }
@@ -1373,7 +1677,7 @@ function renderMedical() {
         const events = S.medical.filter(m=>m.animalTag===tag);
         const lifetime = events.reduce((s,e)=>s+eventTotal(e),0);
         return `<div style="margin-bottom:20px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div style="font-size:13px;font-weight:700;">${esc(tag)}</div><div style="font-size:12.5px;font-weight:700;color:var(--red);">${T.lifetime(currency(lifetime))}</div></div>
-          ${events.map(e=>`<div class="row"><div><div style="font-size:12.5px;">${e.date} — ${esc(e.diagnosis)}</div><div style="font-size:11px;color:var(--text-muted);">${e.medicines.map(m=>esc(m.name)).join(", ")||T.noMedicinesLogged} · ${currency(eventTotal(e))} · ${esc(e.outcome)}</div></div><button class="del" onclick="delMedEvent('${e.id}')">${T.delete}</button></div>`).join("")}</div>`;
+          ${events.map(e=>`<div class="row"><div><div style="font-size:12.5px;">${esc(e.date)} — ${esc(e.diagnosis)}</div><div style="font-size:11px;color:var(--text-muted);">${e.medicines.map(m=>esc(m.name)).join(", ")||T.noMedicinesLogged} · ${currency(eventTotal(e))} · ${esc(e.outcome)}</div></div><button class="del" onclick="delMedEvent('${e.id}')">${T.delete}</button></div>`).join("")}</div>`;
       }).join("")}
     </div>
   `;
@@ -1432,7 +1736,7 @@ function renderAnimals() {
     <div class="card">
       <h3 class="section">${T.testHistoryTitle(S.tests.length)}</h3>
       ${Object.keys(testsByTag).length===0 ? `<div class="empty">${T.noTestsYet}</div>` : Object.entries(testsByTag).map(([tag,arr])=>`<div style="margin-bottom:14px;"><div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">${esc(tag)}</div>
-        ${arr.map(t=>`<div class="row"><div style="font-size:12px;">${t.date}</div><div style="font-size:12px;color:var(--text-muted);">${t.litres} ${T.litres}</div><button class="del" onclick="delAnimalTest('${t.id}')">${T.delete}</button></div>`).join("")}</div>`).join("")}
+        ${arr.map(t=>`<div class="row"><div style="font-size:12px;">${esc(t.date)}</div><div style="font-size:12px;color:var(--text-muted);">${t.litres} ${T.litres}</div><button class="del" onclick="delAnimalTest('${t.id}')">${T.delete}</button></div>`).join("")}</div>`).join("")}
     </div>
   `;
 }
@@ -1517,7 +1821,7 @@ function renderAccounts() {
       <h3 class="section">${T.paymentLog}</h3>
       ${S.payments.length===0 ? `<div class="empty">${T.noPaymentsYet}</div>` : S.payments.slice(0,60).map(pay => {
         const p = S.parties.find(x=>x.id===pay.partyId);
-        return `<div class="row"><div><div style="font-size:13px;">${pay.date} · ${p?esc(p.name):"—"}</div><div style="font-size:11.5px;color:var(--text-muted);">${currency(pay.amount)}</div></div><button class="del" onclick="delPayment('${pay.id}')">${T.delete}</button></div>`;
+        return `<div class="row"><div><div style="font-size:13px;">${esc(pay.date)} · ${p?esc(p.name):"—"}</div><div style="font-size:11.5px;color:var(--text-muted);">${currency(pay.amount)}</div></div><button class="del" onclick="delPayment('${pay.id}')">${T.delete}</button></div>`;
       }).join("")}
     </div>
   `;
@@ -1615,6 +1919,11 @@ function renderReport() {
 }
 
 render();
+if (SYNC_CONFIG) connectSync(SYNC_CONFIG, { silent: true });  // must run after all constants exist
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.error));
+}
 </script>
 </body>
 </html>

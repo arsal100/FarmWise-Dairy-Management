@@ -387,6 +387,7 @@ if (CONFIG_READY) {
     auth.onAuthStateChanged(onAuthChanged);
   } catch (e) {
     console.error(e);
+    window._initError = String((e && e.message) || e);
     AUTH.state = "noconfig";
   }
 }
@@ -1682,7 +1683,7 @@ function supportWaButton() {
 // ================= AUTH SCREENS =================
 function renderNoConfig() {
   const T = L();
-  return `<div class="auth-wrap"><div class="card"><h3 class="section">⚙️ ${T.noConfigTitle}</h3><div class="muted" style="font-size:13px;line-height:1.6;">${T.noConfigBody}</div></div></div>`;
+  return `<div class="auth-wrap"><div class="card"><h3 class="section">⚙️ ${T.noConfigTitle}</h3><div class="muted" style="font-size:13px;line-height:1.6;">${CONFIG_READY ? "Firebase could not start. Check your internet connection and refresh. Error: " + esc(window._initError || "Firebase scripts did not load") : T.noConfigBody}</div></div></div>`;
 }
 function renderLoading(msg) {
   return `<div class="auth-wrap"><div class="card" style="text-align:center;"><div style="font-size:34px;">🐄</div><div class="muted" style="margin-top:8px;font-size:13px;">${msg || L().loading}</div></div></div>`;

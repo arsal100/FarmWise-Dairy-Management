@@ -16,217 +16,393 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230F5B4E'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle'%3E%F0%9F%90%84%3C/text%3E%3C/svg%3E" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230F5B4E'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle'%3E%F0%9F%90%84%3C/text%3E%3C/svg%3E" />
 <style>
+  /* =====================================================================
+     FarmWise Pro design system — palette, layout and reusable components.
+     Every module uses these classes, so the whole app shares one look.
+     ===================================================================== */
   :root {
-    --sidebar: #0F5B4E;
-    --sidebar-hover: rgba(255,255,255,0.08);
-    --accent: #E8A33D;
-    --bg: #F1F4F3;
+    --primary: #0F5B4E;          /* primary forest green */
+    --sidebar: #064E3B;          /* dark green sidebar */
+    --emerald: #079669;          /* emerald green */
+    --accent: #E8A33D;           /* gold / orange accent */
+    --bg: #F5F8F7;               /* main background */
     --card: #FFFFFF;
-    --text: #1F2937;
-    --text-muted: #6B7280;
-    --hairline: #E5E9E8;
-    --green: #059669; --green-bg: #D1FAE5;
+    --text: #172B28;
+    --text-muted: #64748B;
+    --hairline: #E2EAE6;
+    --sidebar-hover: rgba(255,255,255,0.08);
+    --green: #079669; --green-bg: #DDF4EA;
     --blue: #2563EB; --blue-bg: #DBEAFE;
     --orange: #D97706; --orange-bg: #FEF3C7;
     --red: #DC2626; --red-bg: #FEE2E2;
     --purple: #7C3AED; --purple-bg: #EDE9FE;
     --teal: #0D9488; --teal-bg: #CCFBF1;
     --indigo: #4F46E5; --indigo-bg: #E0E7FF;
-    --shadow: 0 1px 3px rgba(15,91,78,0.08), 0 1px 2px rgba(15,91,78,0.06);
-    --shadow-md: 0 4px 14px rgba(15,91,78,0.10);
+    --shadow: 0 1px 2px rgba(6,78,59,0.05), 0 3px 10px rgba(6,78,59,0.05);
+    --shadow-md: 0 8px 24px rgba(6,78,59,0.10);
+    --radius: 16px;
+    --sb-w: 264px;
   }
   * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
   body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--text);
+    margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; -webkit-font-smoothing: antialiased;
   }
   body.lang-ur { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Tahoma, "Segoe UI", -apple-system, sans-serif; }
-  #shell { display: flex; min-height: 100vh; }
+  button, input, select, textarea { font-family: inherit; }
+
+  /* ---------- Layout ---------- */
+  #shell { min-height: 100vh; }
+  #content { margin-left: var(--sb-w); min-height: 100vh; display: flex; flex-direction: column; }
+  html[dir="rtl"] #content { margin-left: 0; margin-right: var(--sb-w); }
+  main#main { flex: 1; padding: 22px 30px 60px; max-width: 1280px; width: 100%; }
 
   /* ---------- Sidebar ---------- */
   aside#sidebar {
-    width: 250px; background: var(--sidebar); color: #fff; flex-shrink: 0;
-    display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 20;
+    width: var(--sb-w); background: linear-gradient(180deg, #064E3B 0%, #075744 100%); color: #fff;
+    display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; overflow-y: auto;
   }
   html[dir="rtl"] aside#sidebar { left: auto; right: 0; }
-  .brand-block { padding: 20px 20px 14px; }
-  .brand-block .brand { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-  .brand-block .sub { font-size: 11px; opacity: 0.7; margin-top: 3px; }
-  .lang-switch { display: flex; gap: 0; margin: 14px 20px 6px; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; overflow: hidden; }
-  .lang-switch button {
-    flex: 1; background: none; border: none; color: rgba(255,255,255,0.75); padding: 7px 0; font-size: 12px;
-    cursor: pointer; font-family: inherit; font-weight: 600;
-  }
+  .brand-block { padding: 22px 22px 12px; }
+  .brand-block .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand-block .brand .logo { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .brand-block .brand b { color: var(--accent); font-weight: 800; }
+  .brand-block .sub { font-size: 11.5px; opacity: 0.8; margin-top: 6px; }
+  .lang-switch { display: flex; margin: 10px 22px 8px; border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; overflow: hidden; padding: 3px; gap: 3px; }
+  .lang-switch button { flex: 1; background: none; border: none; color: rgba(255,255,255,0.8); padding: 8px 0; font-size: 13px; cursor: pointer; font-weight: 700; border-radius: 9px; }
   .lang-switch button.active { background: var(--accent); color: #1F2937; }
-  nav#navlist { padding: 6px 10px; flex: 1; overflow-y: auto; }
+  nav#navlist { padding: 8px 12px; flex: 1; }
+  .nav-label { padding: 12px 12px 8px; color: rgba(255,255,255,0.55); font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
   nav#navlist button {
-    width: 100%; text-align: left; background: none; border: none; color: rgba(255,255,255,0.85);
-    padding: 11px 12px; font-size: 13.5px; border-radius: 8px; margin-bottom: 2px; cursor: pointer;
-    display: flex; align-items: center; gap: 10px; font-family: inherit; border-left: 3px solid transparent;
+    width: 100%; text-align: start; background: none; border: none; color: rgba(255,255,255,0.88);
+    padding: 11px 14px; font-size: 14px; border-radius: 12px; margin-bottom: 3px; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; font-weight: 500; min-height: 44px;
   }
-  html[dir="rtl"] nav#navlist button { text-align: right; border-left: none; border-right: 3px solid transparent; }
   nav#navlist button:hover { background: var(--sidebar-hover); }
-  nav#navlist button.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 700; border-left: 3px solid var(--accent); }
-  html[dir="rtl"] nav#navlist button.active { border-left: none; border-right: 3px solid var(--accent); }
-  nav#navlist button .ic { font-size: 15px; width: 18px; text-align: center; }
-  .side-foot { padding: 12px 16px 16px; font-size: 11.5px; border-top: 1px solid rgba(255,255,255,0.12); }
-  .side-foot .who { opacity: 0.8; word-break: break-all; margin-bottom: 8px; }
-  .side-foot button {
-    width: 100%; background: rgba(255,255,255,0.08); border: none; color: #fff; padding: 8px 10px; font-size: 12px;
-    border-radius: 8px; margin-top: 6px; cursor: pointer; font-family: inherit; text-align: inherit;
+  nav#navlist button.active { background: var(--emerald); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+  nav#navlist button .ic { font-size: 17px; width: 22px; text-align: center; flex-shrink: 0; }
+  nav#navlist button.subtle { color: rgba(255,255,255,0.65); font-size: 13px; }
+  .side-foot { padding: 14px 16px 18px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .profile { display: flex; align-items: center; gap: 10px; padding: 4px 4px 12px; cursor: pointer; border-radius: 12px; }
+  .profile .av { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--sidebar); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex-shrink: 0; }
+  .profile .pn { font-weight: 700; font-size: 14px; color: #fff; word-break: break-word; }
+  .profile .pr { font-size: 12px; opacity: 0.75; }
+  .sync { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 1.4; margin-bottom: 10px; }
+  .sync .si { font-size: 20px; }
+  .sync .ok { margin-inline-start: auto; width: 22px; height: 22px; border-radius: 50%; background: #22C55E; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .sync .ok.warn { background: var(--accent); color: #1F2937; }
+  .side-foot .sbtn {
+    width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #fff; padding: 10px 12px; font-size: 13px;
+    border-radius: 12px; margin-top: 8px; cursor: pointer; text-align: center; font-weight: 600; min-height: 42px;
   }
+  .side-foot .sbtn:hover { background: rgba(255,255,255,0.15); }
+  #overlay { display: none; }
 
-  /* ---------- Main ---------- */
-  main#main { margin-left: 250px; flex: 1; padding: 26px 30px 60px; max-width: 1200px; }
-  html[dir="rtl"] main#main { margin-left: 0; margin-right: 250px; }
-  .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
-  .page-header h1 { font-size: 24px; margin: 0; font-weight: 800; color: var(--text); }
-  .page-header .sub { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+  /* ---------- Top bar ---------- */
+  #topbar {
+    position: sticky; top: 0; z-index: 30; background: rgba(245,248,247,0.92); backdrop-filter: blur(8px);
+    display: flex; align-items: center; gap: 14px; padding: 14px 30px; border-bottom: 1px solid var(--hairline); flex-wrap: wrap;
+  }
+  #topbar:empty { display: none; }
+  .tb-icon.tb-burger { display: none; }
+  .tb-farm {
+    display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--hairline); border-radius: 12px;
+    padding: 9px 14px; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--text); max-width: 280px; min-height: 44px; box-shadow: var(--shadow);
+  }
+  .tb-farm span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tb-search { flex: 1; max-width: 420px; position: relative; }
+  .tb-search input { width: 100%; background: #fff; border: 1px solid var(--hairline); border-radius: 12px; padding: 11px 14px 11px 40px; font-size: 14px; min-height: 44px; }
+  html[dir="rtl"] .tb-search input { padding: 11px 40px 11px 14px; }
+  .tb-search input:focus { outline: none; border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(7,150,105,0.15); }
+  .tb-search .mag { position: absolute; top: 50%; transform: translateY(-50%); left: 14px; color: var(--text-muted); pointer-events: none; }
+  html[dir="rtl"] .tb-search .mag { left: auto; right: 14px; }
+  #searchResults { display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1px solid var(--hairline); border-radius: 14px; box-shadow: var(--shadow-md); overflow: hidden; z-index: 60; }
+  #searchResults button { display: flex; width: 100%; gap: 10px; align-items: center; background: none; border: none; padding: 10px 14px; cursor: pointer; text-align: start; border-bottom: 1px solid var(--hairline); }
+  #searchResults button:hover { background: var(--bg); }
+  #searchResults .rs { font-size: 12px; color: var(--text-muted); }
+  .tb-right { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+  .tb-icon { position: relative; width: 44px; height: 44px; border-radius: 12px; border: 1px solid transparent; background: none; cursor: pointer; font-size: 19px; display: flex; align-items: center; justify-content: center; color: var(--text); }
+  .tb-icon:hover { background: #fff; border-color: var(--hairline); }
+  .tb-icon .dot { position: absolute; top: 4px; right: 4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; font-size: 10.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+  .tb-lang { height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--hairline); background: #fff; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--text); }
+  .tb-av { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); color: #fff; border: none; font-weight: 800; font-size: 16px; cursor: pointer; }
+
+  /* ---------- Page header & hero ---------- */
+  .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin: 6px 0 20px; flex-wrap: wrap; gap: 12px; }
+  .page-header h1 { font-size: 30px; margin: 0; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+  .page-header .sub { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
   .page-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  .abtn { padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; text-decoration: none; display: inline-block; }
-  .abtn.light { background: #fff; color: var(--text); border: 1px solid var(--hairline); box-shadow: var(--shadow); }
-  .abtn.danger { background: #DC2626; color: #fff; }
-  .abtn.primary { background: var(--sidebar); color: #fff; }
+  .hero { position: relative; display: flex; justify-content: space-between; align-items: center; margin: 0 0 18px; min-height: 120px; border-radius: 20px; overflow: hidden; }
+  .hero h1 { font-size: 36px; margin: 0; font-weight: 800; color: var(--primary); letter-spacing: -0.6px; }
+  .hero .sub { font-size: 15px; color: var(--text); margin-top: 6px; }
+  .hero .hdate { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--primary); background: var(--green-bg); padding: 5px 10px; border-radius: 999px; }
+  .hero-txt { position: relative; z-index: 2; }
+  .hero-art { position: absolute; inset: 0 0 0 auto; width: 62%; z-index: 1; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%); mask-image: linear-gradient(90deg, transparent 0%, #000 35%); }
+  html[dir="rtl"] .hero-art { inset: 0 auto 0 0; -webkit-mask-image: linear-gradient(270deg, transparent 0%, #000 35%); mask-image: linear-gradient(270deg, transparent 0%, #000 35%); transform: scaleX(-1); }
+  .hero-art svg { width: 100%; height: 100%; display: block; }
+
+  /* ---------- Buttons ---------- */
+  .abtn { padding: 10px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; line-height: 1.2; }
+  .abtn.light { background: #fff; color: var(--text); border-color: var(--hairline); box-shadow: var(--shadow); }
+  .abtn.light:hover { border-color: var(--emerald); }
+  .abtn.danger { background: var(--red); color: #fff; }
+  .abtn.primary { background: var(--primary); color: #fff; }
+  .abtn.primary:hover { background: var(--sidebar); }
   .abtn.wa { background: #25D366; color: #fff; }
+  .btn {
+    width: 100%; padding: 13px 0; border: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+    cursor: pointer; background: var(--primary); color: #fff; margin-bottom: 4px; min-height: 46px; transition: background .15s;
+  }
+  .btn:hover { background: var(--sidebar); }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .btn.ghost { background: #fff; color: var(--primary); border: 1px dashed var(--emerald); }
+  .btn.light { background: #fff; color: var(--primary); border: 1px solid var(--hairline); }
+  .linkbtn { background: none; border: none; color: var(--emerald); font-size: 13px; cursor: pointer; text-decoration: underline; padding: 4px 0; font-weight: 600; }
+  .mini-btn { padding: 6px 12px; font-size: 12px; border-radius: 9px; border: 1px solid var(--hairline); background: #fff; cursor: pointer; margin: 2px; color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; min-height: 32px; }
+  .mini-btn:hover { border-color: var(--emerald); }
+  .mini-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .mini-btn.danger { color: var(--red); }
+  .mini-btn.wa { background: #25D366; color: #fff; border-color: #25D366; }
 
-  /* ---------- KPI cards ---------- */
-  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 22px; }
-  .kpi-card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
-  .kpi-badge { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px; }
-  .kpi-value { font-size: 24px; font-weight: 800; color: var(--text); line-height: 1.1; }
-  .kpi-label { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
-  .kpi-trend { font-size: 11.5px; margin-top: 8px; font-weight: 600; }
-  .kpi-trend.up { color: var(--green); } .kpi-trend.down { color: var(--red); } .kpi-trend.flat { color: var(--text-muted); }
-  .today-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 22px; }
-  .today-card { background: var(--sidebar); color: #fff; border-radius: 14px; padding: 16px; box-shadow: var(--shadow-md); }
-  .today-card.alt { background: #fff; color: var(--text); box-shadow: var(--shadow); }
-  .today-card .v { font-size: 22px; font-weight: 800; line-height: 1.15; }
-  .today-card .l { font-size: 12px; opacity: 0.8; margin-top: 5px; }
-  .today-card .t { font-size: 11.5px; margin-top: 6px; font-weight: 600; opacity: 0.9; }
-  h2.block { font-size: 15px; font-weight: 800; margin: 6px 0 12px; }
-
-  /* ---------- Panels ---------- */
-  .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
-  @media (max-width: 900px) { .panel-grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
-  .panel h3 { font-size: 14px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
-  .panel .empty-chart { font-size: 12.5px; color: var(--text-muted); padding: 30px 0; text-align: center; }
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--text-muted); }
-  .legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-  html[dir="rtl"] .legend .dot { margin-right: 0; margin-left: 5px; }
-  details.whatif { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 14px 18px; margin-bottom: 20px; }
-  details.whatif summary { cursor: pointer; font-size: 13.5px; font-weight: 700; }
+  /* ---------- Cards ---------- */
+  .card { background: var(--card); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); border: 1px solid var(--hairline); margin-bottom: 20px; }
+  h3.section { font-size: 15px; font-weight: 800; margin: 0 0 16px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .card > h3.section:first-child { padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+  h2.block { font-size: 16px; font-weight: 800; margin: 8px 0 12px; color: var(--primary); }
+  .muted { font-size: 12.5px; color: var(--text-muted); }
+  .divider { height: 20px; }
+  .empty { font-size: 13px; color: var(--text-muted); padding: 22px 12px; text-align: center; background: var(--bg); border-radius: 12px; border: 1px dashed var(--hairline); margin-bottom: 8px; }
+  .empty::before { content: "🗂️"; display: block; font-size: 26px; margin-bottom: 6px; }
 
   /* ---------- Forms ---------- */
-  .card { background: var(--card); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; }
-  h3.section { font-size: 14px; font-weight: 700; margin: 0 0 12px; }
   .field { margin-bottom: 14px; }
-  .field label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 5px; }
-  .field input, .field select, .field textarea {
-    width: 100%; padding: 10px 11px; border: 1px solid var(--hairline); border-radius: 8px;
-    font-size: 14px; color: var(--text); background: #fff; font-family: inherit;
+  .field label { font-size: 12.5px; color: var(--text-muted); display: block; margin-bottom: 6px; font-weight: 600; }
+  .field input, .field select, .field textarea, .card > div > input, .card input:not([type="file"]):not(.allow-plain) {
+    width: 100%; padding: 11px 13px; border: 1px solid var(--hairline); border-radius: 11px;
+    font-size: 14px; color: var(--text); background: #fff; min-height: 44px;
   }
+  .field input:focus, .field select:focus, .card input:focus, .card select:focus, .field textarea:focus { outline: none; border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(7,150,105,0.14); }
   html[dir="rtl"] .field input[type="number"], html[dir="rtl"] .field input[type="date"],
   html[dir="rtl"] .field input[type="email"], html[dir="rtl"] .field input[type="password"], html[dir="rtl"] .field input[type="tel"] { direction: ltr; text-align: right; }
-  .field input:focus, .field select:focus { outline: none; border-color: var(--sidebar); }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  @media (max-width: 600px) { .grid3 { grid-template-columns: 1fr; } }
-  .btn {
-    width: 100%; padding: 12px 0; border: none; border-radius: 9px; font-size: 13.5px; font-weight: 700;
-    cursor: pointer; background: var(--sidebar); color: #fff; margin-bottom: 4px; font-family: inherit;
-  }
-  .btn:disabled { opacity: 0.6; cursor: wait; }
-  .btn.ghost { background: #fff; color: var(--red); border: 1px solid var(--hairline); }
-  .btn.light { background: #fff; color: var(--sidebar); border: 1px solid var(--hairline); }
-  .linkbtn { background: none; border: none; color: var(--sidebar); font-size: 12.5px; cursor: pointer; text-decoration: underline; padding: 4px 0; font-family: inherit; }
-  .row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--hairline); gap: 10px; }
-  .row .del { background: none; border: none; color: var(--red); font-size: 11.5px; cursor: pointer; }
-  .note { padding: 12px 14px; background: var(--orange-bg); border-left: 3px solid var(--orange); border-radius: 8px; font-size: 12px; line-height: 1.55; margin-bottom: 16px; }
-  html[dir="rtl"] .note { border-left: none; border-right: 3px solid var(--orange); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .list-filter-wrap { position: relative; margin: -4px 0 12px; }
+  .list-filter-wrap input { padding-inline-start: 38px !important; background: var(--bg) !important; }
+  .list-filter-wrap .mag { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 13px; color: var(--text-muted); pointer-events: none; font-size: 13px; }
+
+  /* ---------- Lists & tables ---------- */
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--hairline); gap: 10px; }
+  .row:last-child { border-bottom: none; }
+  .row .del { background: none; border: 1px solid transparent; color: var(--red); font-size: 12px; cursor: pointer; padding: 6px 10px; border-radius: 8px; font-weight: 600; }
+  .row .del:hover { background: var(--red-bg); }
+  .tbl-wrap { overflow-x: auto; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tbl th, .tbl td { padding: 10px 8px; border-bottom: 1px solid var(--hairline); text-align: start; vertical-align: middle; }
+  .tbl th { color: var(--text-muted); font-weight: 700; font-size: 11.5px; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.3px; background: var(--bg); }
+  .tbl tr:hover td { background: #FAFCFB; }
+  .tbl td.num, .tbl th.num { text-align: end; white-space: nowrap; }
+
+  /* ---------- Messages, badges, banners ---------- */
+  .note { padding: 12px 14px; background: var(--orange-bg); border-inline-start: 4px solid var(--orange); border-radius: 12px; font-size: 13px; line-height: 1.55; margin-bottom: 16px; }
   .note.good { background: var(--green-bg); border-color: var(--green); }
   .note.bad { background: var(--red-bg); border-color: var(--red); }
   .note.info { background: var(--blue-bg); border-color: var(--blue); }
-  .alert { padding: 11px 13px; background: var(--red-bg); border-left: 3px solid var(--red); border-radius: 8px; margin-bottom: 8px; }
-  html[dir="rtl"] .alert { border-left: none; border-right: 3px solid var(--red); }
+  .alert { padding: 12px 14px; background: var(--red-bg); border-inline-start: 4px solid var(--red); border-radius: 12px; margin-bottom: 8px; }
   .alert.good { background: var(--green-bg); border-color: var(--green); }
   .alert.warn { background: var(--orange-bg); border-color: var(--orange); }
   .alert.info { background: var(--indigo-bg); border-color: var(--indigo); }
-  .choice { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-  .choice button { padding: 8px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--hairline); background: #fff; color: var(--text); font-family: inherit; }
-  .choice button.active { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
-  .pricing-option { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--hairline); cursor: pointer; }
-  .pricing-option.selected { border-color: var(--sidebar); background: #EAF3F0; }
-  .tick { width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; border: 2px solid var(--hairline); }
-  .tick.on { background: var(--sidebar); border-color: var(--sidebar); }
-  .pill-title { font-size: 12.5px; font-weight: 700; }
-  .pill-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
-  .muted { font-size: 12px; color: var(--text-muted); }
-  .empty { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
-  .divider { height: 20px; }
-
-  /* ---------- SaaS additions ---------- */
-  .auth-wrap { max-width: 440px; margin: 30px auto; }
-  .auth-wrap .hero { text-align: center; margin-bottom: 20px; }
-  .auth-wrap .hero .logo { font-size: 44px; }
-  .auth-wrap .hero h1 { font-size: 22px; margin: 6px 0 4px; }
-  .banner { padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; line-height: 1.5; }
-  .banner.info { background: var(--blue-bg); color: #1E3A8A; }
-  .banner.warn { background: var(--orange-bg); color: #78350F; }
-  .banner.danger { background: var(--red-bg); color: #7F1D1D; }
-  .banner.good { background: var(--green-bg); color: #064E3B; }
-  .banner .abtn { padding: 7px 12px; font-size: 12px; }
-  .tbl-wrap { overflow-x: auto; }
-  .tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  .tbl th, .tbl td { padding: 8px 6px; border-bottom: 1px solid var(--hairline); text-align: start; vertical-align: top; }
-  .tbl th { color: var(--text-muted); font-weight: 600; font-size: 11.5px; white-space: nowrap; }
-  .tbl td.num, .tbl th.num { text-align: end; white-space: nowrap; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-  .badge.green { background: var(--green-bg); color: var(--green); }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .badge.green { background: var(--green-bg); color: var(--emerald); }
   .badge.orange { background: var(--orange-bg); color: var(--orange); }
   .badge.red { background: var(--red-bg); color: var(--red); }
   .badge.blue { background: var(--blue-bg); color: var(--blue); }
   .badge.purple { background: var(--purple-bg); color: var(--purple); }
-  .badge.gray { background: #EEF1F0; color: var(--text-muted); }
-  .mini-btn { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; border: 1px solid var(--hairline); background: #fff; cursor: pointer; font-family: inherit; margin: 2px; color: var(--text); text-decoration: none; display: inline-block; }
-  .mini-btn.primary { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
-  .mini-btn.danger { color: var(--red); }
-  .mini-btn.wa { background: #25D366; color: #fff; border-color: #25D366; }
-  .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
-  .plan-card { border: 1px solid var(--hairline); border-radius: 12px; padding: 16px; background: #fff; }
-  .plan-card .price { font-size: 22px; font-weight: 800; color: var(--sidebar); margin: 6px 0; }
-  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .stat { background: #fff; border-radius: 12px; padding: 14px; box-shadow: var(--shadow); }
-  .stat .v { font-size: 20px; font-weight: 800; }
-  .stat .l { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+  .badge.gray { background: #EEF2F0; color: var(--text-muted); }
+  .banner { padding: 12px 16px; border-radius: 14px; margin-bottom: 18px; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; line-height: 1.5; border: 1px solid transparent; }
+  .banner.info { background: #EAF7F1; border-color: #CBEBDD; color: var(--text); }
+  .banner.warn { background: #FFF8E8; border-color: #F6E2B5; color: #5B3A06; }
+  .banner.danger { background: #FEF0F0; border-color: #F7CACA; color: #7F1D1D; }
+  .banner.good { background: var(--green-bg); color: #064E3B; }
+  .sbanner { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px; margin-bottom: 20px; border: 1px solid #CBEBDD; background: linear-gradient(90deg, #EAF7F1, #F3FBF7); flex-wrap: wrap; }
+  .sbanner .sb-ic { width: 40px; height: 40px; border-radius: 50%; background: var(--emerald); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .sbanner .sb-tx { flex: 1; min-width: 200px; font-size: 14px; line-height: 1.5; }
+  .sbanner.warn { background: linear-gradient(90deg, #FFF6E0, #FFFBF1); border-color: #F6E2B5; }
+  .sbanner.warn .sb-ic { background: var(--accent); }
+  .sbanner.danger { background: linear-gradient(90deg, #FDECEC, #FFF6F6); border-color: #F7CACA; }
+  .sbanner.danger .sb-ic { background: var(--red); }
+  .sbanner.purple .sb-ic { background: var(--purple); }
+
+  /* ---------- KPI cards ---------- */
+  .kpi2-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .kpi2 { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--hairline); border-radius: 18px; padding: 20px 18px 30px; display: flex; gap: 14px; align-items: flex-start; box-shadow: var(--shadow); }
+  .kpi2::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: var(--tint);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C60 2 110 28 170 16 S260 4 300 12 V30 H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C60 2 110 28 170 16 S260 4 300 12 V30 H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat; opacity: 0.35; }
+  .kpi2-ic { width: 52px; height: 52px; border-radius: 50%; background: var(--ic); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .kpi2-l { font-size: 13.5px; color: var(--text); font-weight: 600; }
+  .kpi2-v { font-size: 27px; font-weight: 800; color: var(--text); line-height: 1.15; margin-top: 4px; letter-spacing: -0.4px; }
+  .kpi2-t { font-size: 12.5px; margin-top: 6px; font-weight: 600; color: var(--text-muted); }
+  .kpi2-t.up { color: var(--emerald); } .kpi2-t.down { color: var(--red); }
+  .t-green { --ic: var(--primary); --tint: #79D2AE; }
+  .t-blue { --ic: #1E88E5; --tint: #90C5F5; }
+  .t-orange { --ic: #F08C1A; --tint: #F8C98A; }
+  .t-purple { --ic: #8B5CF6; --tint: #C4B1FA; }
+  .t-teal { --ic: var(--teal); --tint: #8BDCD3; }
+  .t-red { --ic: var(--red); --tint: #F4A5A5; }
+  /* legacy KPI cards (Accounts page etc.) restyled */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .kpi-card { background: var(--card); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); border: 1px solid var(--hairline); }
+  .kpi-badge { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 19px; margin-bottom: 12px; }
+  .kpi-value { font-size: 24px; font-weight: 800; color: var(--text); line-height: 1.1; }
+  .kpi-label { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+  .kpi-trend { font-size: 11.5px; margin-top: 8px; font-weight: 600; }
+  .kpi-trend.up { color: var(--emerald); } .kpi-trend.down { color: var(--red); } .kpi-trend.flat { color: var(--text-muted); }
+  .mini-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .ms { background: #fff; border: 1px solid var(--hairline); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .ms .v { font-size: 19px; font-weight: 800; }
+  .ms .l { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .ms .t { font-size: 11.5px; margin-top: 5px; font-weight: 700; }
+  .ms .t.up { color: var(--emerald); } .ms .t.down { color: var(--red); } .ms .t.flat { color: var(--text-muted); }
+
+  /* ---------- Panels (dashboard) ---------- */
+  .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  .panel2 { background: #fff; border-radius: 18px; border: 1px solid var(--hairline); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .panel2-h { background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; min-height: 54px; }
+  .panel2-t { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .panel2-b { padding: 16px 18px; flex: 1; }
+  .panel-select { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; padding: 7px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .panel-select option { color: var(--text); }
+  .panel-link { background: none; border: none; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .feed-list .fi { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--hairline); }
+  .feed-list .fi:last-child { border-bottom: none; }
+  .feed-list .fi .ico { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; background: var(--bg); }
+  .feed-list .fi .ico.red { background: var(--red-bg); } .feed-list .fi .ico.warn { background: var(--orange-bg); } .feed-list .fi .ico.info { background: var(--indigo-bg); } .feed-list .fi .ico.good { background: var(--green-bg); }
+  .feed-list .fi .tx { flex: 1; min-width: 0; }
+  .feed-list .fi .tt { font-size: 13.5px; font-weight: 600; }
+  .feed-list .fi .td { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .feed-list .fi .tm { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .panel { background: var(--card); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); border: 1px solid var(--hairline); }
+  .panel h3 { font-size: 14px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+  .empty-chart { font-size: 13px; color: var(--text-muted); padding: 34px 0; text-align: center; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; color: var(--text-muted); justify-content: center; }
+  .legend .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-inline-end: 6px; }
+  details.whatif { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); border: 1px solid var(--hairline); padding: 16px 20px; margin-bottom: 20px; }
+  details.whatif summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--primary); }
+
+  /* ---------- Selection chips ---------- */
+  .choice { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .choice button { padding: 9px 16px; border-radius: 999px; font-size: 13px; cursor: pointer; border: 1px solid var(--hairline); background: #fff; color: var(--text); font-weight: 600; min-height: 38px; }
+  .choice button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pricing-option { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--hairline); cursor: pointer; }
+  .pricing-option.selected { border-color: var(--emerald); background: #EFF9F4; }
+  .tick { width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; border: 2px solid var(--hairline); }
+  .tick.on { background: var(--emerald); border-color: var(--emerald); }
+  .pill-title { font-size: 13px; font-weight: 700; }
+  .pill-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ---------- Auth, plans, admin stats ---------- */
+  .auth-wrap { max-width: 460px; margin: 26px auto; }
+  .auth-wrap .hero2 { text-align: center; margin-bottom: 20px; }
+  .auth-wrap .hero2 .logo { width: 72px; height: 72px; margin: 0 auto; border-radius: 22px; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 40px; box-shadow: var(--shadow-md); }
+  .auth-wrap .hero2 h1 { font-size: 26px; margin: 12px 0 4px; color: var(--primary); }
+  .auth-wrap .hero2 h1 b { color: var(--accent); }
+  .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .plan-card { border: 1px solid var(--hairline); border-radius: 18px; padding: 20px; background: #fff; box-shadow: var(--shadow); }
+  .plan-card .price { font-size: 26px; font-weight: 800; color: var(--primary); margin: 8px 0; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { background: #fff; border-radius: 14px; padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--hairline); }
+  .stat .v { font-size: 21px; font-weight: 800; color: var(--text); }
+  .stat .l { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+  /* ---------- Toasts & loading ---------- */
+  #toasts { position: fixed; top: 16px; right: 16px; z-index: 100; display: flex; flex-direction: column; gap: 10px; max-width: 380px; width: calc(100% - 32px); pointer-events: none; }
+  html[dir="rtl"] #toasts { right: auto; left: 16px; }
+  .toast { pointer-events: auto; background: #fff; border: 1px solid var(--hairline); border-inline-start: 5px solid var(--emerald); border-radius: 14px; box-shadow: var(--shadow-md); padding: 12px 14px; font-size: 13.5px; line-height: 1.5; display: flex; gap: 10px; align-items: flex-start; animation: tin .2s ease-out; }
+  .toast.warn { border-inline-start-color: var(--accent); }
+  .toast .x { margin-inline-start: auto; background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 16px; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--green-bg); border-top-color: var(--emerald); animation: spin 0.8s linear infinite; margin: 0 auto 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
   /* Read-only mode (expired / suspended subscription): data entry is disabled, viewing still works */
   body.readonly main .card .btn:not(.allow-ro), body.readonly main .del,
   body.readonly main .card input:not(.allow-ro), body.readonly main .card select:not(.allow-ro) { pointer-events: none; opacity: 0.5; }
 
-  /* ---------- Mobile ---------- */
+  #bottomnav { display: none; }
+
+  /* ---------- Print ---------- */
   @media print {
-    aside#sidebar, .page-actions, .lang-switch, nav#navlist, .banner { display: none !important; }
-    main#main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
-    .card, .kpi-row, .page-header .sub { box-shadow: none !important; }
+    aside#sidebar, #topbar, #bottomnav, #toasts, .page-actions, .banner, .sbanner { display: none !important; }
+    #content { margin: 0 !important; }
+    main#main { padding: 0 !important; max-width: 100% !important; }
+    .card, .kpi-row { box-shadow: none !important; }
     body { background: #fff !important; }
     #printableReport { box-shadow: none !important; border: none !important; }
     .grid2:has(input[type="date"]) { display: none !important; }
   }
-  @media (max-width: 860px) {
-    aside#sidebar { width: 100%; height: auto; position: sticky; top: 0; flex-direction: row; align-items: center; overflow-x: auto; padding: 0; }
-    .brand-block { padding: 12px 14px; flex-shrink: 0; }
-    .brand-block .sub { display: none; }
-    .lang-switch { margin: 0 8px; flex-shrink: 0; width: 110px; }
-    nav#navlist { display: flex; padding: 6px 8px; overflow-x: auto; flex: none; }
-    nav#navlist button { flex-direction: column; white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; }
-    nav#navlist button.active { border-left: none; border-bottom: 3px solid var(--accent); }
-    .side-foot { border-top: none; padding: 6px 10px; flex-shrink: 0; display: flex; gap: 6px; align-items: center; }
-    .side-foot .who { display: none; }
-    .side-foot button { width: auto; margin-top: 0; white-space: nowrap; }
-    main#main { margin-left: 0 !important; margin-right: 0 !important; padding: 18px 16px 50px; }
-    #shell { flex-direction: column; }
-    .kpi-row { grid-template-columns: repeat(2, 1fr); }
-    .today-strip { grid-template-columns: repeat(2, 1fr); }
+
+  /* ---------- Tablet ---------- */
+  @media (max-width: 1150px) {
+    .kpi2-row { grid-template-columns: repeat(2, 1fr); }
+    .hero-art { width: 55%; opacity: 0.7; }
+  }
+
+  /* ---------- Mobile: drawer + bottom navigation ---------- */
+  @media (max-width: 900px) {
+    :root { --sb-w: 284px; }
+    #content { margin-left: 0 !important; margin-right: 0 !important; }
+    aside#sidebar { transform: translateX(-105%); transition: transform .25s ease; box-shadow: 0 0 40px rgba(0,0,0,0.3); z-index: 80; }
+    html[dir="rtl"] aside#sidebar { transform: translateX(105%); }
+    body.drawer-open aside#sidebar { transform: none; }
+    body.drawer-open #overlay { display: block; position: fixed; inset: 0; background: rgba(6,30,24,0.45); z-index: 70; }
+    #topbar { padding: 10px 14px; gap: 8px; }
+    .tb-icon.tb-burger { display: flex; }
+    .tb-farm { flex: 1; max-width: none; min-width: 0; padding: 8px 12px; }
+    .tb-search { order: 10; flex-basis: 100%; max-width: none; }
+    .tb-right { margin-inline-start: 0; gap: 4px; }
+    .tb-av { display: none; }
+    main#main { padding: 16px 14px 40px; }
+    body.has-bottomnav main#main { padding-bottom: 96px; }
+    #bottomnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-top: 1px solid var(--hairline); box-shadow: 0 -4px 16px rgba(6,78,59,0.08); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+    #bottomnav:empty { display: none; }
+    #bottomnav button { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; cursor: pointer; color: var(--text-muted); min-height: 52px; min-width: 0; }
+    #bottomnav button span { font-size: 21px; line-height: 1; }
+    #bottomnav button small { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    #bottomnav button.active { color: var(--primary); background: var(--green-bg); }
+    .page-header h1 { font-size: 24px; }
+    .hero { min-height: 0; }
+    .hero h1 { font-size: 26px; }
+    .hero .sub { font-size: 13.5px; }
+    .hero-art { display: none; }
+    .kpi2-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi2 { flex-direction: column; gap: 8px; padding: 14px 14px 26px; border-radius: 16px; }
+    .kpi2-ic { width: 40px; height: 40px; font-size: 19px; }
+    .kpi2-v { font-size: 20px; }
+    .kpi2-l { font-size: 12.5px; }
+    .panel-grid { grid-template-columns: 1fr; gap: 14px; }
+    .panel2-h { padding: 10px 14px; }
+    .panel2-t { font-size: 14.5px; }
+    .panel2-b { padding: 12px 14px; }
+    .card { padding: 16px; border-radius: 14px; }
+    .grid2 { grid-template-columns: 1fr 1fr; }
+    .kpi-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sbanner { padding: 12px 14px; }
+    .sbanner .abtn { width: 100%; justify-content: center; }
+    .row { flex-wrap: wrap; }
+    /* Tables turn into stacked record cards */
+    .tbl.stackable tr:first-child { display: none; }
+    .tbl.stackable, .tbl.stackable tbody { display: block; }
+    .tbl.stackable tr { display: block; border: 1px solid var(--hairline); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; }
+    .tbl.stackable td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: none; padding: 6px 0; text-align: end; min-width: 0; }
+    .tbl.stackable td::before { content: attr(data-label); color: var(--text-muted); font-size: 11.5px; font-weight: 700; text-align: start; flex-shrink: 0; }
+    .tbl.stackable td.num { white-space: normal; }
+    .tbl.stackable tr:hover td { background: none; }
+  }
+  @media (max-width: 420px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .tb-lang { padding: 0 8px; }
   }
 </style>
 </head>
@@ -244,7 +420,13 @@
     <nav id="navlist"></nav>
     <div class="side-foot" id="sideFoot"></div>
   </aside>
-  <main id="main"></main>
+  <div id="overlay" onclick="closeDrawer()"></div>
+  <div id="content">
+    <header id="topbar"></header>
+    <main id="main"></main>
+  </div>
+  <nav id="bottomnav"></nav>
+  <div id="toasts"></div>
 </div>
 
 <script>
@@ -459,6 +641,7 @@ function subscribeMyFarms() {
   listeners.farms = db.collection("farms").where("memberUids", "array-contains", AUTH.uid).onSnapshot(snap => {
     FARMS = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => String(a.name).localeCompare(String(b.name)));
     FARMS_LOADED = true;
+    if (!snap.metadata || !snap.metadata.fromCache) markSynced();
     if (!currentFarmId && !UI.view) {
       const last = localStorage.getItem(`farmwise:${AUTH.uid}:last-farm`);
       if (last && FARMS.find(f => f.id === last)) { openFarm(last); return; }
@@ -575,7 +758,7 @@ function subState(meta) {
   if (meta.status === "suspended") return { code: "suspended" };
   const until = tsMillis(meta.accessUntil), now = Date.now();
   if (now < until) return { code: meta.status === "trial" ? "trial" : "active", daysLeft: Math.ceil((until - now) / 864e5), until };
-  const graceEnd = until + GRACE_DAYS * 864e5;
+  const graceEnd = until + (meta.plan === "none" ? 0 : GRACE_DAYS) * 864e5;
   if (now < graceEnd) return { code: "grace", daysLeft: Math.ceil((graceEnd - now) / 864e5), until };
   return { code: "expired", until };
 }
@@ -657,6 +840,7 @@ function cloudWrite(farmId, suffix, localValue) {
     return merged;
   }).then(merged => {
     finish(merged);
+    markSynced();
     const field = KEY_FIELD[suffix];
     if (currentFarmId === farmId && JSON.stringify(merged) !== JSON.stringify(S[field])) { applyField(field, merged); scheduleRemoteRender(); }
   }).catch(e => cloudError(e, suffix));
@@ -730,6 +914,7 @@ function openFarm(id) {
     if (role === "staff" && STAFF_HIDDEN_KEYS.includes(suffix)) return;
     const unsub = dataRef(id, suffix).onSnapshot(docSnap => {
       if (!docSnap.exists) { if (CLOUD_BASE[suffix] === undefined) CLOUD_BASE[suffix] = defaultFor(field); return; }
+      if (!docSnap.metadata || !docSnap.metadata.fromCache) markSynced();
       const v = (docSnap.data() || {}).value;
       CLOUD_BASE[suffix] = clone(v);
       if (currentFarmId !== id) return;
@@ -1437,6 +1622,23 @@ const STR_SAAS = {
     allPayments: "All payment requests", configTitle: "Prices & payment details (shown to farmers)",
     price: "Price / month (Rs)", maxAnimals: "Max animals", maxMembers: "Max logins", waNumberLbl: "Your WhatsApp number (support)",
     saveConfig: "Save settings", adminLoading: "Loading all farms…", open: "Open",
+    brandA: "FarmWise", brandB: "Pro", mainMenu: "Main menu", more: "More", searchPh: "Search animals, buyers, medicines, feed…",
+    filterPh: "Search this list…", noResults: "No matches found.", notifications: "Alerts",
+    roleFarmOwner: "Farm Owner", roleMember: "Member",
+    lastSync: "Last sync", syncConnecting: "Connecting to the cloud…", syncOffline: "Offline — saved on this device, will sync when online",
+    syncDemo: "Demo farm — nothing is saved", today: "Today", yesterday: "Yesterday",
+    welcomeBack: (n) => n ? `Welcome back, ${n}! Here's how your farm is performing today.` : "Welcome back! Here's how your farm is performing today.",
+    kpiAnimals: "Total Animals", milkingPregnant: (m, p) => `${m} milking · ${p} pregnant`, kpiPregnant: "Pregnant animals",
+    kpiRevenue30: "Revenue (30 days)", kpiExpenses30: "Expenses (30 days)", vsPrev30: (p) => `${p} vs previous 30 days`,
+    lastNDays: (n) => `Last ${n} days`, last4Weeks: "Last 4 weeks", last6Months: "Last 6 months",
+    panelRevExp: "Revenue vs Expenses", legendExpenses: "Expenses", panelAlerts: "Farm Alerts", panelActivity: "Recent Activity",
+    panelEconomics: "Farm economics — last 30 days", viewAll: (n) => `View all (${n})`, showLess: "Show less",
+    noAlerts: "All good — no alerts right now.", noRecentActivity: "No records yet. Entries you add will appear here.",
+    actMilk: (l, ses, sp) => `Milk entry — ${l} L (${sp}, ${ses})`, actPayment: (amt, who) => `Payment — ${amt}${who ? " · " + who : ""}`,
+    actFeedBuy: (item, kg) => `Feed purchase — ${kg} kg ${item}`, actMedical: (tag, dx) => `Medical — ${tag}: ${dx}`,
+    actBreeding: (tag, ev) => `Breeding — ${tag}: ${ev}`, actVacc: (name, tgt) => `${name} — ${tgt}`, actTest: (tag, l) => `Milk test — ${tag}: ${l} L`,
+    navOverview: "Overview", navPayments: "Payments to approve", navExpiring: "Expiring soon", navAllFarms: "All farms",
+    navPaymentHistory: "Payment history", navPrices: "Prices & payments", navOldFarms: "Old farms on this device", navDemo: "Demo farm",
   },
   ur: {
     welcomeTitle: "فارم وائز پرو", welcomeSub: "سمارٹ ڈیری فارم مینجمنٹ — دودھ، خوراک، صحت اور منافع ایک جگہ",
@@ -1557,6 +1759,23 @@ const STR_SAAS = {
     allPayments: "تمام ادائیگی کی درخواستیں", configTitle: "قیمتیں اور ادائیگی کی تفصیلات (کسانوں کو دکھائی جاتی ہیں)",
     price: "قیمت / ماہ (روپے)", maxAnimals: "زیادہ سے زیادہ جانور", maxMembers: "زیادہ سے زیادہ لاگ اِن", waNumberLbl: "آپ کا واٹس ایپ نمبر (سپورٹ)",
     saveConfig: "ترتیبات محفوظ کریں", adminLoading: "تمام فارم لوڈ ہو رہے ہیں…", open: "کھولیں",
+    brandA: "فارم وائز", brandB: "پرو", mainMenu: "مین مینو", more: "مزید", searchPh: "جانور، خریدار، دوا، خوراک تلاش کریں…",
+    filterPh: "اس فہرست میں تلاش کریں…", noResults: "کچھ نہیں ملا۔", notifications: "انتباہات",
+    roleFarmOwner: "فارم مالک", roleMember: "رکن",
+    lastSync: "آخری ہم آہنگی", syncConnecting: "کلاؤڈ سے رابطہ ہو رہا ہے…", syncOffline: "آف لائن — اس ڈیوائس پر محفوظ، انٹرنیٹ آنے پر ہم آہنگ ہو جائے گا",
+    syncDemo: "نمونہ فارم — کچھ محفوظ نہیں ہوتا", today: "آج", yesterday: "کل",
+    welcomeBack: (n) => n ? `خوش آمدید، ${n}! آج آپ کے فارم کی کارکردگی یہ ہے۔` : "خوش آمدید! آج آپ کے فارم کی کارکردگی یہ ہے۔",
+    kpiAnimals: "کل جانور", milkingPregnant: (m, p) => `${m} دودھ دینے والے · ${p} حاملہ`, kpiPregnant: "حاملہ جانور",
+    kpiRevenue30: "آمدنی (30 دن)", kpiExpenses30: "اخراجات (30 دن)", vsPrev30: (p) => `پچھلے 30 دن کے مقابلے ${p}`,
+    lastNDays: (n) => `پچھلے ${n} دن`, last4Weeks: "پچھلے 4 ہفتے", last6Months: "پچھلے 6 ماہ",
+    panelRevExp: "آمدنی بمقابلہ اخراجات", legendExpenses: "اخراجات", panelAlerts: "فارم انتباہات", panelActivity: "حالیہ سرگرمی",
+    panelEconomics: "فارم کی معیشت — پچھلے 30 دن", viewAll: (n) => `سب دیکھیں (${n})`, showLess: "کم دکھائیں",
+    noAlerts: "سب ٹھیک ہے — ابھی کوئی انتباہ نہیں۔", noRecentActivity: "ابھی کوئی ریکارڈ نہیں۔ آپ کے اندراجات یہاں نظر آئیں گے۔",
+    actMilk: (l, ses, sp) => `دودھ کا اندراج — ${l} لیٹر (${sp}، ${ses})`, actPayment: (amt, who) => `ادائیگی — ${amt}${who ? " · " + who : ""}`,
+    actFeedBuy: (item, kg) => `خوراک کی خریداری — ${kg} کلو ${item}`, actMedical: (tag, dx) => `طبی — ${tag}: ${dx}`,
+    actBreeding: (tag, ev) => `افزائش — ${tag}: ${ev}`, actVacc: (name, tgt) => `${name} — ${tgt}`, actTest: (tag, l) => `دودھ ٹیسٹ — ${tag}: ${l} لیٹر`,
+    navOverview: "خلاصہ", navPayments: "منظوری کی ادائیگیاں", navExpiring: "جلد ختم ہونے والے", navAllFarms: "تمام فارم",
+    navPaymentHistory: "ادائیگیوں کی تاریخ", navPrices: "قیمتیں اور ادائیگی", navOldFarms: "اس ڈیوائس کے پرانے فارم", navDemo: "نمونہ فارم",
   },
 };
 Object.assign(STR.en, STR_SAAS.en);
@@ -1612,40 +1831,217 @@ function yearlyAverages(dailyCombined) {
   return Object.keys(byYear).sort().map(y => ({ year: y, avg: byYear[y].reduce((s,r)=>s+r.avg,0)/byYear[y].length, count: byYear[y].length }));
 }
 
-// ================= NAV =================
+// ================= NAV, TOP BAR, BOTTOM NAV (shared layout components) =================
+const BOTTOM_LABEL = {
+  en: { dashboard: "Home", milk: "Milk", animals: "Animals", medical: "Medical", feed: "Feed", breeding: "Breeding" },
+  ur: { dashboard: "ہوم", milk: "دودھ", animals: "جانور", medical: "طبی", feed: "خوراک", breeding: "افزائش" },
+};
+function userInitial() {
+  const n = (AUTH.profile && AUTH.profile.name) || AUTH.email || "?";
+  return esc(String(n).trim().charAt(0).toUpperCase() || "?");
+}
+function roleText() {
+  const T = L();
+  if (currentFarmId === DEMO_FARM_ID) return T.statusDemo;
+  const r = currentFarmId ? myRole() : (AUTH.isAdmin ? "admin" : null);
+  if (r === "owner") return T.roleFarmOwner;
+  return r ? (ROLE_LABEL[lang()][r] || "") : T.roleMember;
+}
 function renderNav() {
   const T = L();
   const nav = document.getElementById("navlist");
-  if (!currentFarmId || AUTH.state !== "ready") {
+  const item = (icon, label, onclick, active, cls) => `<button class="${active?'active':''} ${cls||''}" onclick="${onclick}"><span class="ic">${icon}</span>${label}</button>`;
+  if (AUTH.state !== "ready") {
     nav.innerHTML = "";
+  } else if (!currentFarmId) {
+    let items = "";
+    if (UI.view === "admin") {
+      items = item("📊", T.navOverview, "goSection('admTop')", true)
+        + item("💵", T.navPayments, "goSection('admPending')")
+        + item("⏰", T.navExpiring, "goSection('admExpiring')")
+        + item("🏠", T.navAllFarms, "goSection('admFarms')")
+        + item("🧾", T.navPaymentHistory, "goSection('admPayments')")
+        + item("⚙️", T.navPrices, "goSection('admConfig')")
+        + item("↩", T.myFarms.replace(/^\S+\s/, ""), "closeAdmin()", false, "subtle");
+    } else {
+      items = item("🏠", T.selectFarmerTitle, "goSection('main')", true)
+        + (INVITES.length ? item("✉️", `${T.invitesTitle} (${INVITES.length})`, "goSection('secInvites')") : "")
+        + (legacyLocalFarms().length ? item("📦", T.navOldFarms, "goSection('secLegacy')") : "")
+        + item("➕", T.addNewFarmer, "goSection('secAdd');setTimeout(()=>{const i=document.getElementById('newFarmerName');if(i)i.focus();},300)")
+        + item("👀", T.navDemo, `openFarm('${DEMO_FARM_ID}')`);
+    }
+    nav.innerHTML = `<div class="nav-label">${UI.view === "admin" ? T.adminTitle : T.mainMenu}</div>` + items;
   } else {
-    const farmName = FARM_META ? FARM_META.name : "";
-    const role = myRole();
-    const navHtml = visibleTabs().map(key => {
-      const m = TAB_META[key];
-      return `<button class="${S.tab===key?'active':''}" onclick="setTab('${key}')"><span class="ic">${m.icon}</span>${m[lang()].nav}</button>`;
-    }).join("");
-    nav.innerHTML =
-      `<div style="padding:8px 12px 4px;color:rgba(255,255,255,0.55);font-size:10.5px;text-transform:uppercase;letter-spacing:0.4px;">${esc(farmName)}${role ? ` · ${ROLE_LABEL[lang()][role] || ""}` : ""}</div>
-       <button onclick="switchFarmer()" style="background:rgba(255,255,255,0.08);margin:2px 0 10px;font-size:12.5px;">${T.switchFarmer}</button>`
-      + navHtml;
+    nav.innerHTML = `<div class="nav-label">${T.mainMenu}</div>`
+      + visibleTabs().map(key => item(TAB_META[key].icon, TAB_META[key][lang()].nav, `setTab('${key}')`, S.tab === key)).join("")
+      + item("🔄", T.switchFarmer.replace(/^🔄\s*/, ""), "switchFarmer()", false, "subtle");
   }
   const foot = document.getElementById("sideFoot");
   if (AUTH.state === "ready") {
-    foot.innerHTML = `<div class="who">${esc(AUTH.email || "")}</div>
-      ${AUTH.isAdmin ? `<button onclick="openAdmin()">${T.adminPanel}</button>` : ""}
-      <button onclick="logout()">↪ ${T.logout}</button>`;
+    const name = (AUTH.profile && AUTH.profile.name) || AUTH.email || "";
+    foot.innerHTML = `
+      <div class="profile" onclick="${currentFarmId && currentFarmId !== DEMO_FARM_ID ? "setTab('setup');setTimeout(()=>goSection('profileCard'),50)" : ""}">
+        <div class="av">${userInitial()}</div>
+        <div style="min-width:0;"><div class="pn">${esc(name)}</div><div class="pr">${esc(roleText())}</div></div>
+      </div>
+      <div class="sync" id="syncBox">${syncBoxHtml()}</div>
+      ${AUTH.isAdmin && !(UI.view === "admin" && !currentFarmId) ? `<button class="sbtn" onclick="openAdmin()">🛡️ ${T.adminPanel.replace(/^🛡️\s*/, "")}</button>` : ""}
+      <button class="sbtn" onclick="logout()">↪ ${T.logout}</button>`;
   } else foot.innerHTML = "";
-  document.getElementById("brandText").textContent = L().brand;
-  document.getElementById("brandSub").textContent = L().brandSub;
+  document.getElementById("brandText").innerHTML = `<span class="logo">🐄</span><span>${T.brandA} <b>${T.brandB}</b></span>`;
+  document.getElementById("brandSub").textContent = T.brandSub;
   document.getElementById("langBtnEn").classList.toggle("active", lang()==="en");
   document.getElementById("langBtnUr").classList.toggle("active", lang()==="ur");
   document.documentElement.dir = lang()==="ur" ? "rtl" : "ltr";
   document.documentElement.lang = lang()==="ur" ? "ur" : "en";
   document.body.classList.toggle("lang-ur", lang()==="ur");
 }
+
+let _topbarSig = "";
+function renderTopbar(force) {
+  const T = L();
+  const bar = document.getElementById("topbar");
+  if (!bar) return;
+  if (AUTH.state !== "ready") {
+    // Login / setup screens: only a compact bar with the language toggle on mobile
+    const sig = "auth|" + lang();
+    if (!force && sig === _topbarSig) return;
+    _topbarSig = sig;
+    bar.innerHTML = `<div class="tb-right"><button class="tb-lang" onclick="setLanguage('${lang()==='ur'?'en':'ur'}')">🌐 ${lang()==='ur'?'English':'اردو'}</button></div>`;
+    return;
+  }
+  const farmOpen = !!currentFarmId;
+  const alertsN = farmOpen ? collectAlerts().length : 0;
+  const title = farmOpen ? (FARM_META ? FARM_META.name : "") : (UI.view === "admin" ? T.adminTitle : T.selectFarmerTitle);
+  const sig = [lang(), farmOpen, title, alertsN, UI.view, AUTH.isAdmin, userInitial()].join("|");
+  if (!force && sig === _topbarSig) return;
+  _topbarSig = sig;
+  bar.innerHTML = `
+    <button class="tb-icon tb-burger" onclick="openDrawer()" aria-label="Menu">☰</button>
+    <button class="tb-farm" onclick="${farmOpen ? "switchFarmer()" : (UI.view === "admin" ? "closeAdmin()" : "goSection('main')")}" title="${farmOpen ? esc(T.switchFarmer) : ""}">
+      <span>${UI.view === "admin" && !farmOpen ? "🛡️" : "🏡"}</span><span class="nm">${esc(title)}</span>${farmOpen ? "<span>▾</span>" : ""}
+    </button>
+    ${farmOpen ? `<div class="tb-search"><span class="mag">🔍</span>
+      <input id="globalSearch" class="allow-ro" placeholder="${T.searchPh}" autocomplete="off" oninput="doSearch(this.value)" onfocus="doSearch(this.value)" onblur="setTimeout(hideSearch,180)">
+      <div id="searchResults"></div></div>` : ""}
+    <div class="tb-right">
+      ${farmOpen ? `<button class="tb-icon" title="${T.notifications}" onclick="setTab('dashboard');setTimeout(()=>goSection('alertsPanel'),60)">🔔${alertsN ? `<span class="dot">${alertsN > 99 ? "99+" : alertsN}</span>` : ""}</button>` : ""}
+      <button class="tb-lang" onclick="setLanguage('${lang()==='ur'?'en':'ur'}')">🌐 ${lang()==='ur'?'EN':'اردو'}</button>
+      <button class="tb-av" title="${esc(AUTH.email || "")}" onclick="${farmOpen && currentFarmId !== DEMO_FARM_ID ? "setTab('setup');setTimeout(()=>goSection('profileCard'),50)" : "openDrawer()"}">${userInitial()}</button>
+    </div>`;
+}
+function renderBottomNav() {
+  const bn = document.getElementById("bottomnav");
+  if (!bn) return;
+  if (!currentFarmId || AUTH.state !== "ready") { bn.innerHTML = ""; document.body.classList.remove("has-bottomnav"); return; }
+  const vis = visibleTabs();
+  const pick = ["dashboard", "milk", "animals", "medical", "feed", "breeding"].filter(t => vis.includes(t)).slice(0, 4);
+  const lbl = BOTTOM_LABEL[lang()];
+  bn.innerHTML = pick.map(t => `<button class="${S.tab===t?'active':''}" onclick="setTab('${t}')"><span>${TAB_META[t].icon}</span><small>${lbl[t] || TAB_META[t][lang()].nav}</small></button>`).join("")
+    + `<button class="${pick.includes(S.tab)?'':'active'}" onclick="openDrawer()"><span>☰</span><small>${L().more}</small></button>`;
+  document.body.classList.add("has-bottomnav");
+}
+function openDrawer() { document.body.classList.add("drawer-open"); }
+function closeDrawer() { document.body.classList.remove("drawer-open"); }
+
+// ---- Global search (animals, buyers/suppliers, medical, feed) ----
+function doSearch(q) {
+  const box = document.getElementById("searchResults");
+  if (!box) return;
+  q = String(q || "").trim().toLowerCase();
+  if (!q) { box.innerHTML = ""; box.style.display = "none"; return; }
+  const T = L();
+  const res = [];
+  S.animals.forEach(a => { if ((a.tag + " " + (a.breed || "")).toLowerCase().includes(q)) res.push({ i: "🐄", t: a.tag, s: `${SPECIES_LABEL[lang()][a.species] || ""} · ${STATUS_LABEL[lang()][a.status] || ""}`, tab: "animals" }); });
+  if (seesMoney()) S.parties.forEach(p => { if (String(p.name).toLowerCase().includes(q)) res.push({ i: "👤", t: p.name, s: p.type === "buyer" ? T.buyerType : T.supplierType, tab: "accounts" }); });
+  S.medical.forEach(e => { if ((e.animalTag + " " + e.diagnosis).toLowerCase().includes(q)) res.push({ i: "🩺", t: e.animalTag, s: `${e.date} · ${e.diagnosis}`, tab: "medical" }); });
+  S.feedItems.forEach(f => { if (String(f.name).toLowerCase().includes(q)) res.push({ i: "🌾", t: f.name, s: T.stockLine(Number(f.stockKg).toFixed(1), Number(f.avgCost).toFixed(2)), tab: "feed" }); });
+  const vis = visibleTabs();
+  const list = res.filter(r => vis.includes(r.tab)).slice(0, 8);
+  window._searchHits = list;
+  box.innerHTML = list.length ? list.map((r, i) => `<button onmousedown="pickSearch(${i})"><span style="font-size:18px;">${r.i}</span><span><div style="font-weight:700;">${esc(r.t)}</div><div class="rs">${esc(r.s)}</div></span></button>`).join("")
+    : `<div style="padding:14px;" class="muted">${T.noResults}</div>`;
+  box.style.display = "block";
+}
+function hideSearch() { const box = document.getElementById("searchResults"); if (box) box.style.display = "none"; }
+function pickSearch(i) {
+  const hit = (window._searchHits || [])[i];
+  if (!hit) return;
+  window._prefillFilter = hit.t;
+  const gs = document.getElementById("globalSearch"); if (gs) gs.value = "";
+  hideSearch();
+  setTab(hit.tab);
+}
+
+// ---- List filters (search box above long lists) ----
+function listFilter(listId) {
+  return `<div class="list-filter-wrap"><span class="mag">🔍</span><input id="flt_${listId}" class="allow-ro" placeholder="${L().filterPh}" oninput="filterList(this,'${listId}')"></div>`;
+}
+function filterList(inp, id) {
+  const q = String(inp.value || "").trim().toLowerCase();
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.querySelectorAll(".row, tr").forEach((r, i) => {
+    if (r.parentElement && r.querySelector("th")) return;
+    r.style.display = !q || r.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+}
+
+// ---- Tables become stacked cards on phones: copy each column header onto its cells ----
+function labelTables(root) {
+  root.querySelectorAll("table.tbl").forEach(t => {
+    const head = t.querySelector("tr");
+    if (!head || !head.querySelector("th")) return;
+    const ths = [...head.children].map(th => th.textContent.trim());
+    t.classList.add("stackable");
+    [...t.querySelectorAll("tr")].slice(1).forEach(tr => {
+      [...tr.children].forEach((td, i) => { if (ths[i]) td.setAttribute("data-label", ths[i]); });
+    });
+  });
+}
+
+// ---- Toast notifications (replace the plain browser alert box) ----
+function toast(msg, type) {
+  const box = document.getElementById("toasts");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = "toast " + (type || "");
+  el.innerHTML = `<span>${type === "warn" ? "⚠️" : "✅"}</span><span>${esc(String(msg))}</span><button class="x" aria-label="close">×</button>`;
+  el.querySelector(".x").onclick = () => el.remove();
+  box.appendChild(el);
+  setTimeout(() => el.remove(), Math.min(9000, 3500 + String(msg).length * 40));
+}
+window.alert = (m) => {
+  const s = String(m || "");
+  const warnWords = /can't|cannot|refused|wrong|not |no |expired|suspended|limit|error|failed|went wrong|نہیں|غلط|ختم|معطل|حد/i;
+  toast(s, warnWords.test(s) ? "warn" : "");
+};
+
+// ---- Sync status shown in the sidebar ----
+let SYNC_LAST = 0;
+function markSynced() { SYNC_LAST = Date.now(); updateSyncBox(); }
+function syncBoxHtml() {
+  const T = L();
+  if (currentFarmId === DEMO_FARM_ID) return `<span class="si">🧪</span><span>${T.syncDemo}</span>`;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return `<span class="si">☁️</span><span>${T.syncOffline}</span><span class="ok warn">!</span>`;
+  if (!SYNC_LAST) return `<span class="si">☁️</span><span>${T.syncConnecting}</span>`;
+  const d = new Date(SYNC_LAST);
+  const time = d.toLocaleTimeString(lang() === "ur" ? "ur-PK" : "en-PK", { hour: "numeric", minute: "2-digit" });
+  const day = localDateStr(d) === daysAgoStr(0) ? T.today : localDateStr(d);
+  return `<span class="si">☁️</span><span><b>${T.lastSync}</b><br>${day}, ${time}</span><span class="ok">✓</span>`;
+}
+function updateSyncBox() { const el = document.getElementById("syncBox"); if (el) el.innerHTML = syncBoxHtml(); }
+window.addEventListener("online", updateSyncBox);
+window.addEventListener("offline", updateSyncBox);
+
+function goSection(id) {
+  closeDrawer();
+  const el = document.getElementById(id);
+  if (el) { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch(e) { el.scrollIntoView(); } }
+}
+
 function setTab(t) {
-  S.tab = t; UI.choosingKey = null;
+  S.tab = t; UI.choosingKey = null; closeDrawer();
   if (t === "team" && UI.teamInvites == null) loadTeamInvites();
   render();
   try { window.scrollTo(0, 0); } catch(e) {}
@@ -1663,14 +2059,15 @@ function subscriptionBanner(forDashboard) {
   const T = L();
   const s = subState();
   const role = myRole();
-  const payBtn = role === "owner" ? `<button class="abtn light" onclick="setTab('billing')">${T.payNow}</button>` : "";
-  const adminNote = role === "admin" ? `<div class="banner info"><span>🛡️ ${T.viewingAsAdmin}</span></div>` : "";
-  if (s.code === "demo") return `<div class="banner info"><span>${T.demoBanner}</span><button class="abtn light" onclick="switchFarmer()">${T.exitDemo}</button></div>`;
-  if (s.code === "trial" && (forDashboard || s.daysLeft <= 5)) return adminNote + `<div class="banner info"><span>${T.trialBanner(s.daysLeft)}</span>${payBtn}</div>`;
-  if (s.code === "active" && s.daysLeft <= 5) return adminNote + `<div class="banner warn"><span>${T.renewSoon(s.daysLeft)}</span>${payBtn}</div>`;
-  if (s.code === "grace") return adminNote + `<div class="banner warn"><span>${T.graceBanner(s.daysLeft)}${role !== "owner" ? " " + T.askOwnerToPay : ""}</span>${payBtn}</div>`;
-  if (s.code === "expired") return adminNote + `<div class="banner danger"><span>${T.expiredBanner}${role !== "owner" ? " " + T.askOwnerToPay : ""}</span>${payBtn}</div>`;
-  if (s.code === "suspended") return adminNote + `<div class="banner danger"><span>${T.suspendedBanner}</span>${supportWaButton()}</div>`;
+  const payBtn = role === "owner" ? `<button class="abtn primary" onclick="setTab('billing')">👑 ${T.payNow}</button>` : "";
+  const box = (tone, icon, msg, btn) => `<div class="sbanner ${tone}"><div class="sb-ic">${icon}</div><div class="sb-tx">${boldFirst(msg)}</div>${btn || ""}</div>`;
+  const adminNote = role === "admin" ? box("purple", "🛡️", T.viewingAsAdmin + ".", "") : "";
+  if (s.code === "demo") return !forDashboard ? "" : box("", "👀", T.demoBanner, `<button class="abtn light" onclick="switchFarmer()">${T.exitDemo}</button>`);
+  if (s.code === "trial" && (forDashboard || s.daysLeft <= 5)) return adminNote + box("", "✓", T.trialBanner(s.daysLeft), payBtn);
+  if (s.code === "active" && s.daysLeft <= 5) return adminNote + box("warn", "⏳", T.renewSoon(s.daysLeft), payBtn);
+  if (s.code === "grace") return adminNote + box("warn", "⏳", T.graceBanner(s.daysLeft) + (role !== "owner" ? " " + T.askOwnerToPay : ""), payBtn);
+  if (s.code === "expired") return adminNote + box("danger", "🔒", T.expiredBanner + (role !== "owner" ? " " + T.askOwnerToPay : ""), payBtn);
+  if (s.code === "suspended") return adminNote + box("danger", "⛔", T.suspendedBanner, supportWaButton());
   return adminNote;
 }
 function supportWaButton() {
@@ -1686,7 +2083,7 @@ function renderNoConfig() {
   return `<div class="auth-wrap"><div class="card"><h3 class="section">⚙️ ${T.noConfigTitle}</h3><div class="muted" style="font-size:13px;line-height:1.6;">${CONFIG_READY ? "Firebase could not start. Check your internet connection and refresh. Error: " + esc(window._initError || "Firebase scripts did not load") : T.noConfigBody}</div></div></div>`;
 }
 function renderLoading(msg) {
-  return `<div class="auth-wrap"><div class="card" style="text-align:center;"><div style="font-size:34px;">🐄</div><div class="muted" style="margin-top:8px;font-size:13px;">${msg || L().loading}</div></div></div>`;
+  return `<div class="auth-wrap"><div class="card" style="text-align:center;padding:34px;"><div class="spinner"></div><div class="muted" style="font-size:13.5px;">${msg || L().loading}</div></div></div>`;
 }
 function renderAuth() {
   const T = L();
@@ -1720,7 +2117,7 @@ function renderAuth() {
       </div>`;
   }
   return `<div class="auth-wrap">
-    <div class="hero"><div class="logo">🐄</div><h1>${T.welcomeTitle}</h1><div class="muted" style="font-size:13px;">${T.welcomeSub}</div></div>
+    <div class="hero2"><div class="logo">🐄</div><h1>${T.brandA} <b>${T.brandB}</b></h1><div class="muted" style="font-size:13.5px;">${T.welcomeSub}</div></div>
     <div class="card">
       <div class="choice" style="margin-bottom:16px;">
         <button class="${m==='login'?'active':''}" onclick="setAuthMode('login')">${T.login}</button>
@@ -1740,13 +2137,13 @@ function renderFarmSelect() {
       <button class="mini-btn" onclick="resendVerification()">${T.resendVerify}</button>
       <button class="mini-btn primary" onclick="refreshVerification()">${T.iVerified}</button></div>` : "";
   const invites = INVITES.length ? `
-    <div class="card"><h3 class="section">✉️ ${T.invitesTitle}</h3>${verifyBox}
+    <div class="card" id="secInvites"><h3 class="section">✉️ ${T.invitesTitle}</h3>${verifyBox}
       ${INVITES.map((inv, i) => `<div class="row"><div style="font-size:13px;">${T.inviteLine(esc(inv.farmName), ROLE_LABEL[lang()][inv.role] || inv.role)}</div>
         <div style="white-space:nowrap;"><button class="mini-btn primary" onclick="acceptInvite(${i})">${T.accept}</button><button class="mini-btn danger" onclick="declineInvite(${i})">${T.decline}</button></div></div>`).join("")}
     </div>` : "";
   const legacy = legacyLocalFarms();
   const legacyCard = legacy.length ? `
-    <div class="card" style="border:2px dashed var(--accent);">
+    <div class="card" id="secLegacy" style="border:2px dashed var(--accent);">
       <h3 class="section">${T.legacyTitle}</h3>
       <div class="muted" style="margin-bottom:10px;line-height:1.55;">${T.legacySub}</div>
       ${legacy.map(f => `<div class="row"><div style="font-size:13.5px;font-weight:700;">🧑‍🌾 ${esc(f.name)}</div>
@@ -1775,7 +2172,7 @@ function renderFarmSelect() {
     ${invites}
     ${legacyCard}
     ${farmCards}
-    <div class="card">
+    <div class="card" id="secAdd">
       <h3 class="section">${T.addNewFarmer}</h3>
       ${trialLeft ? `<div class="note good">${T.trialNote(TRIAL_DAYS)}</div>` : ""}
       <div class="field"><input id="newFarmerName" placeholder="${T.farmerNamePlaceholder}"></div>
@@ -1799,7 +2196,7 @@ function renderMainHtml() {
   const banner = subscriptionBanner(S.tab === "dashboard");
   const T = L();
   switch (S.tab) {
-    case "dashboard": return pageHeader() + banner + renderDashboard();
+    case "dashboard": return renderDashboard();
     case "rates": return pageHeader() + banner + renderRates();
     case "milk": return pageHeader() + banner + renderMilk();
     case "feed": return pageHeader() + banner + renderFeed();
@@ -1823,90 +2220,195 @@ function render(keepInputs) {
   if (keepInputs) {
     keep = {};
     m.querySelectorAll("input[id],select[id],textarea[id]").forEach(el => { if (el.type !== "file") keep[el.id] = el.value; });
-  }
+  } else closeDrawer();
   m.innerHTML = renderMainHtml();
   if (keep) Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el && el.type !== "file" && v !== "") el.value = v; });
+  labelTables(m);
+  if (window._prefillFilter) {
+    const f = m.querySelector(".list-filter-wrap input");
+    if (f) f.value = window._prefillFilter;
+    window._prefillFilter = null;
+  }
+  m.querySelectorAll(".list-filter-wrap input").forEach(f => { if (f.value) filterList(f, f.id.replace(/^flt_/, "")); });
+  renderTopbar(!keepInputs);
+  renderBottomNav();
 }
 
 // ================= CHART HELPERS =================
-function lineChart(points, color, w, h) {
-  w = w||520; h = h||170;
+function chartW() { return (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 700) ? 360 : 600; }
+function niceMax(v) {
+  if (!(v > 0)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+function fmtAxisMoney(v) {
+  const a = Math.abs(v), ur = lang() === "ur";
+  if (a >= 100000) return (v / 100000).toFixed(a % 100000 ? 1 : 0) + (ur ? " لاکھ" : "L");
+  if (a >= 1000) return (v / 1000).toFixed(a % 1000 ? 1 : 0) + "k";
+  return String(Math.round(v));
+}
+function compactMoney(n) {
+  const v = Math.round(Number(n) || 0), a = Math.abs(v), ur = lang() === "ur";
+  if (a >= 10000000) return ur ? `${(v / 10000000).toFixed(2)} کروڑ روپے` : `Rs ${(v / 10000000).toFixed(2)} Cr`;
+  if (a >= 100000) return ur ? `${(v / 100000).toFixed(1)} لاکھ روپے` : `Rs ${(v / 100000).toFixed(1)} Lac`;
+  return currency(v);
+}
+let _chartSeq = 0;
+// Line chart with axis, grid, points and a callout on the latest value. points: [{v, label}]
+function lineChart(points, color, opts) {
+  opts = opts || {};
+  const w = chartW(), h = w < 400 ? 210 : 240;
   if (points.length < 2) return `<div class="empty-chart">${L().notEnoughData}</div>`;
-  const padX = 8, padT = 16, padB = 22;
-  const vals = points.map(p=>p.v);
-  const max = Math.max(...vals, 1), min = Math.min(...vals, 0);
-  const step = (w-padX*2)/(points.length-1);
-  const y = v => padT + (1 - (v-min)/((max-min)||1)) * (h-padT-padB);
-  const pts = points.map((p,i)=> `${padX+i*step},${y(p.v)}`).join(" ");
-  const area = pts + ` ${padX+(points.length-1)*step},${h-padB} ${padX},${h-padB}`;
-  const lastX = padX+(points.length-1)*step, lastY = y(points[points.length-1].v);
-  const first = points[0].label || "", last = points[points.length-1].label || "";
-  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;direction:ltr;">
-    <line x1="${padX}" y1="${padT}" x2="${w-padX}" y2="${padT}" stroke="#E5E9E8" stroke-dasharray="4 4"/>
-    <text x="${padX}" y="${padT-4}" font-size="10" fill="#6B7280">${Math.round(max).toLocaleString("en-IN")}</text>
-    <polyline points="${area}" fill="${color}" opacity="0.13" />
-    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" />
-    <circle cx="${lastX}" cy="${lastY}" r="4" fill="${color}" />
-    <text x="${padX}" y="${h-6}" font-size="10" fill="#6B7280">${esc(first)}</text>
-    <text x="${w-padX}" y="${h-6}" font-size="10" fill="#6B7280" text-anchor="end">${esc(last)}</text>
+  const padL = 46, padR = 16, padT = 30, padB = 28;
+  const vals = points.map(p => p.v);
+  const max = niceMax(Math.max(...vals, 1));
+  const n = points.length;
+  const X = i => padL + i * (w - padL - padR) / (n - 1);
+  const Y = v => padT + (1 - v / max) * (h - padT - padB);
+  const fmt = opts.money ? fmtAxisMoney : (v => Math.round(v).toLocaleString("en-IN") + (opts.unit || ""));
+  const id = "lg" + (++_chartSeq);
+  let grid = "";
+  for (let k = 0; k <= 4; k++) {
+    const v = max * k / 4, y = Y(v);
+    grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#E2EAE6" ${k ? 'stroke-dasharray="3 4"' : ""}/>
+      <text x="${padL - 8}" y="${y + 4}" font-size="11" fill="#64748B" text-anchor="end">${fmt(v)}</text>`;
+  }
+  const idx = [...new Set([0, 1, 2, 3, 4].map(k => Math.round(k * (n - 1) / 4)))];
+  const xl = idx.map(i => `<text x="${X(i)}" y="${h - 8}" font-size="11" fill="#64748B" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${esc(points[i].label || "")}</text>`).join("");
+  const pts = points.map((p, i) => `${X(i)},${Y(p.v)}`).join(" ");
+  const area = `${padL},${h - padB} ${pts} ${X(n - 1)},${h - padB}`;
+  const dots = n <= 45 ? points.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="3.2" fill="#fff" stroke="${color}" stroke-width="2"/>`).join("") : "";
+  const lx = X(n - 1), ly = Y(points[n - 1].v);
+  const lastTxt = opts.money ? fmtAxisMoney(points[n - 1].v) : Math.round(points[n - 1].v).toLocaleString("en-IN") + (opts.unit || "");
+  const bw = Math.max(54, lastTxt.length * 7.5 + 16);
+  const bx = Math.min(Math.max(lx - bw / 2, padL), w - padR - bw), by = Math.max(ly - 34, 2);
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;direction:ltr;display:block;">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0.28"/><stop offset="1" stop-color="${color}" stop-opacity="0.02"/></linearGradient></defs>
+    ${grid}
+    <polygon points="${area}" fill="url(#${id})"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}
+    <circle cx="${lx}" cy="${ly}" r="6" fill="${color}" stroke="#fff" stroke-width="2.5"/>
+    <rect x="${bx}" y="${by}" width="${bw}" height="24" rx="7" fill="#0F5B4E"/>
+    <text x="${bx + bw / 2}" y="${by + 16}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${esc(lastTxt)}</text>
+    ${xl}
   </svg>`;
 }
-function barChart(points, color, w, h) {
-  w = w||520; h = h||160;
+function barChart(points, color) {
+  const w = chartW(), h = w < 400 ? 170 : 190;
   if (points.length === 0) return `<div class="empty-chart">${L().noDataYet}</div>`;
-  const pad = 8, gap = 4;
-  const max = Math.max(...points.map(p=>Math.abs(p.v)), 1);
-  const zero = h/2;
-  const bw = Math.max((w - pad*2)/points.length - gap, 1);
-  const bars = points.map((p,i)=>{
-    const x = pad + i*((w-pad*2)/points.length);
-    const bh = (Math.abs(p.v)/max) * (h/2 - pad);
-    const yy = p.v >= 0 ? zero - bh : zero;
-    const fill = p.v >= 0 ? color : "#DC2626";
-    return `<rect x="${x}" y="${yy}" width="${bw}" height="${Math.max(bh,1)}" fill="${fill}" rx="2"/>`;
+  const padL = 46, padR = 10, padT = 10, padB = 10;
+  const maxAbs = niceMax(Math.max(...points.map(p => Math.abs(p.v)), 1));
+  const zero = padT + (h - padT - padB) / 2;
+  const half = (h - padT - padB) / 2;
+  const slot = (w - padL - padR) / points.length;
+  const bw = Math.max(slot * 0.62, 1);
+  const bars = points.map((p, i) => {
+    const bh = Math.abs(p.v) / maxAbs * half;
+    const x = padL + i * slot + (slot - bw) / 2;
+    return `<rect x="${x}" y="${p.v >= 0 ? zero - bh : zero}" width="${bw}" height="${Math.max(bh, 1)}" rx="2" fill="${p.v >= 0 ? color : "#DC2626"}"/>`;
   }).join("");
-  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;direction:ltr;">
-    <line x1="${pad}" y1="${zero}" x2="${w-pad}" y2="${zero}" stroke="#E5E9E8" stroke-width="1"/>
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;direction:ltr;display:block;">
+    <line x1="${padL}" y1="${zero}" x2="${w - padR}" y2="${zero}" stroke="#CBD5D1"/>
+    <text x="${padL - 8}" y="${padT + 10}" font-size="11" fill="#64748B" text-anchor="end">${fmtAxisMoney(maxAbs)}</text>
+    <text x="${padL - 8}" y="${zero + 4}" font-size="11" fill="#64748B" text-anchor="end">0</text>
+    <text x="${padL - 8}" y="${h - padB}" font-size="11" fill="#64748B" text-anchor="end">-${fmtAxisMoney(maxAbs)}</text>
     ${bars}
   </svg>`;
 }
-function groupedBarChart(points, colorA, colorB, w, h) {
-  w = w||520; h = h||170;
+function groupedBarChart(points, colorA, colorB) {
+  const w = chartW(), h = w < 400 ? 210 : 240;
   if (points.length === 0) return `<div class="empty-chart">${L().noDataYet}</div>`;
-  const pad = 8, padB = 18;
-  const max = Math.max(...points.map(p=>Math.max(p.a,p.b)), 1);
-  const groupW = (w - pad*2)/points.length;
-  const barW = groupW*0.32;
-  const bars = points.map((p,i)=>{
-    const gx = pad + i*groupW;
-    const ah = (p.a/max)*(h-pad-padB), bh = (p.b/max)*(h-pad-padB);
-    return `<rect x="${gx+groupW*0.12}" y="${h-padB-ah}" width="${barW}" height="${ah}" fill="${colorA}" rx="2"/>
-            <rect x="${gx+groupW*0.52}" y="${h-padB-bh}" width="${barW}" height="${bh}" fill="${colorB}" rx="2"/>
-            <text x="${gx+groupW/2}" y="${h-4}" font-size="10" fill="#6B7280" text-anchor="middle">${esc(p.label||"")}</text>`;
+  const padL = 46, padR = 10, padT = 14, padB = 28;
+  const max = niceMax(Math.max(...points.map(p => Math.max(p.a, p.b)), 1));
+  const Y = v => padT + (1 - v / max) * (h - padT - padB);
+  let grid = "";
+  for (let k = 0; k <= 4; k++) {
+    const v = max * k / 4;
+    grid += `<line x1="${padL}" y1="${Y(v)}" x2="${w - padR}" y2="${Y(v)}" stroke="#E2EAE6" ${k ? 'stroke-dasharray="3 4"' : ""}/>
+      <text x="${padL - 8}" y="${Y(v) + 4}" font-size="11" fill="#64748B" text-anchor="end">${fmtAxisMoney(v)}</text>`;
+  }
+  const gw = (w - padL - padR) / points.length, bw = Math.min(gw * 0.28, 34);
+  const bars = points.map((p, i) => {
+    const cx = padL + gw * i + gw / 2;
+    return `<rect x="${cx - bw - 3}" y="${Y(p.a)}" width="${bw}" height="${h - padB - Y(p.a)}" rx="3" fill="${colorA}"/>
+      <rect x="${cx + 3}" y="${Y(p.b)}" width="${bw}" height="${h - padB - Y(p.b)}" rx="3" fill="${colorB}"/>
+      <text x="${cx}" y="${h - 8}" font-size="11" fill="#475569" text-anchor="middle">${esc(p.label || "")}</text>`;
   }).join("");
-  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;direction:ltr;">${bars}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;direction:ltr;display:block;">${grid}${bars}</svg>`;
 }
 function pieChart(slices) {
-  const total = slices.reduce((s,x)=>s+x.value,0);
+  const total = slices.reduce((s, x) => s + x.value, 0);
   if (total <= 0) return `<div class="empty-chart">${L().noCostDataYet}</div>`;
   let acc = 0;
-  const stops = slices.map(sl => { const start = acc/total*360; acc += sl.value; const end = acc/total*360; return `${sl.color} ${start}deg ${end}deg`; }).join(", ");
-  const legend = slices.map(sl => `<span><span class="dot" style="background:${sl.color};"></span>${sl.label} — ${currency(sl.value)} (${Math.round(sl.value/total*100)}%)</span>`).join("");
-  return `<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;">
-    <div style="width:120px;height:120px;border-radius:50%;background:conic-gradient(${stops});flex-shrink:0;"></div>
-    <div class="legend" style="flex-direction:column;gap:8px;">${legend}</div>
+  const stops = slices.map(sl => { const a = acc / total * 360; acc += sl.value; return `${sl.color} ${a}deg ${acc / total * 360}deg`; }).join(", ");
+  const legend = slices.map(sl => `<span><span class="dot" style="background:${sl.color};"></span>${sl.label} — ${currency(sl.value)} (${Math.round(sl.value / total * 100)}%)</span>`).join("");
+  return `<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center;">
+    <div style="width:130px;height:130px;border-radius:50%;background:conic-gradient(${stops});flex-shrink:0;-webkit-mask:radial-gradient(circle,transparent 46%,#000 47%);mask:radial-gradient(circle,transparent 46%,#000 47%);"></div>
+    <div class="legend" style="flex-direction:column;gap:8px;align-items:flex-start;">${legend}</div>
   </div>`;
+}
+function shortDate(d) { const dt = new Date(d + "T00:00:00"); return `${MONTH_NAMES[lang()][dt.getMonth()]} ${dt.getDate()}`; }
+function relDay(d) { const T = L(); return d === daysAgoStr(0) ? T.today : d === daysAgoStr(1) ? T.yesterday : shortDate(d); }
+
+// A simple drawn farm scene for the dashboard header (no photos)
+function farmSceneSvg() {
+  const cow = (x, y, s, flip) => `<g transform="translate(${x},${y}) scale(${flip ? -s : s},${s})">
+    <rect x="-3" y="10" width="4" height="16" rx="1.5" fill="#1F2937"/><rect x="16" y="10" width="4" height="16" rx="1.5" fill="#1F2937"/>
+    <rect x="22" y="10" width="4" height="15" rx="1.5" fill="#1F2937"/><rect x="2" y="10" width="4" height="15" rx="1.5" fill="#1F2937"/>
+    <ellipse cx="12" cy="6" rx="17" ry="10" fill="#fff" stroke="#1F2937" stroke-width="1.2"/>
+    <path d="M2 2 q6 -6 10 0 q-2 7 -9 5z" fill="#1F2937"/><path d="M16 4 q6 -4 9 2 q-3 6 -9 3z" fill="#1F2937"/>
+    <ellipse cx="-7" cy="2" rx="6" ry="5" fill="#fff" stroke="#1F2937" stroke-width="1.2"/><ellipse cx="-11" cy="4" rx="3" ry="2.4" fill="#F4A6A6"/>
+    <path d="M-6 -3 l-2 -4 M-3 -2 l1 -4" stroke="#1F2937" stroke-width="1.4"/><path d="M29 2 q5 4 3 12" stroke="#1F2937" stroke-width="1.4" fill="none"/></g>`;
+  const tree = (x, y, r) => `<rect x="${x - 2}" y="${y}" width="4" height="${r}" fill="#5B4636"/><circle cx="${x}" cy="${y - r * 0.2}" r="${r}" fill="#2E7D4F"/><circle cx="${x + r * 0.6}" cy="${y + r * 0.1}" r="${r * 0.75}" fill="#3C9A5F"/>`;
+  return `<svg viewBox="0 0 560 160" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F4FB"/><stop offset="1" stop-color="#F5F8F7"/></linearGradient></defs>
+    <rect width="560" height="160" fill="url(#skyg)"/>
+    <ellipse cx="300" cy="150" rx="340" ry="62" fill="#9BD07A"/>
+    <ellipse cx="520" cy="140" rx="200" ry="50" fill="#86C267"/>
+    ${tree(170, 88, 14)}${tree(205, 84, 17)}${tree(240, 90, 12)}${tree(470, 80, 18)}${tree(510, 86, 14)}
+    <g transform="translate(330,64)"><rect x="0" y="16" width="62" height="34" fill="#B5462E"/><polygon points="-4,18 31,-4 66,18" fill="#7A2E1E"/><rect x="24" y="30" width="14" height="20" fill="#F5E6D3"/><path d="M24 30 l14 20 M38 30 l-14 20" stroke="#B5462E" stroke-width="2"/></g>
+    <g transform="translate(410,40)"><rect x="0" y="12" width="18" height="62" fill="#C9D3DA"/><ellipse cx="9" cy="12" rx="9" ry="6" fill="#AEB9C1"/><rect x="22" y="22" width="16" height="52" fill="#D6DEE3"/><ellipse cx="30" cy="22" rx="8" ry="5" fill="#B8C3CA"/></g>
+    <path d="M120 128 H560" stroke="#E9E2D0" stroke-width="3"/><path d="M120 120 H560" stroke="#E9E2D0" stroke-width="2"/>
+    ${[130,170,210,250,290,330,370,410,450,490,530].map(x => `<rect x="${x}" y="114" width="4" height="18" fill="#E2D6BA"/>`).join("")}
+    ${cow(250, 112, 1.1, false)}${cow(318, 120, 0.8, true)}${cow(470, 112, 1.6, true)}
+  </svg>`;
 }
 
 // ================= DASHBOARD =================
 function pctTrend(cur, prev, invert) {
-  if (!prev) return { txt: "--%", cls: "flat" };
+  if (!prev) return { txt: "", cls: "flat" };
   const pct = ((cur - prev) / prev) * 100;
   const good = invert ? pct < 0 : pct > 0;
   const arrow = pct >= 0 ? "↑" : "↓";
+  if (Math.abs(pct) < 0.5) return { txt: "0%", cls: "flat" };
   return { txt: `${arrow} ${Math.abs(pct).toFixed(0)}%`, cls: good ? "up" : "down" };
 }
 const medCostOf = e => (Number(e.vetFee)||0) + (e.medicines||[]).reduce((s,m)=>s+m.qty*m.unitCost,0);
+function kpiCard(tone, icon, label, value, trendTxt, trendCls, title) {
+  return `<div class="kpi2 t-${tone}" ${title ? `title="${esc(title)}"` : ""}><div class="kpi2-ic">${icon}</div>
+    <div style="min-width:0;"><div class="kpi2-l">${label}</div><div class="kpi2-v">${value}</div>${trendTxt ? `<div class="kpi2-t ${trendCls || ""}">${trendTxt}</div>` : ""}</div></div>`;
+}
+function panel(id, icon, title, right, body, extraCls) {
+  return `<section class="panel2 ${extraCls || ""}" ${id ? `id="${id}"` : ""}><div class="panel2-h"><div class="panel2-t"><span>${icon}</span>${title}</div>${right || ""}</div><div class="panel2-b">${body}</div></section>`;
+}
+function boldFirst(msg) {
+  const m = String(msg).match(/^(.+?[.۔!])\s+(.*)$/);
+  return m ? `<b>${m[1]}</b> ${m[2]}` : `<b>${msg}</b>`;
+}
+function recentActivity(n) {
+  const T = L(), money = seesMoney(), items = [];
+  const pName = id => ((S.parties.find(p => p.id === id) || {}).name || "");
+  S.ledger.forEach((l, i) => items.push({ d: l.date, o: i, ic: "🥛", t: T.actMilk((l.given * 40).toFixed(0), SESSION_LABEL[lang()][l.session] || l.session, SPECIES_LABEL[lang()][l.species] || l.species) }));
+  if (money) S.payments.forEach((p, i) => items.push({ d: p.date, o: i, ic: "💰", t: T.actPayment(currency(p.amount), pName(p.partyId)) }));
+  if (money) S.feedPurchases.forEach((f, i) => items.push({ d: f.date, o: i, ic: "🌾", t: T.actFeedBuy(f.itemName, f.qty) }));
+  S.medical.forEach((e, i) => items.push({ d: e.date, o: i, ic: "🩺", t: T.actMedical(e.animalTag, e.diagnosis) }));
+  S.breeding.forEach((b, i) => items.push({ d: b.date, o: i, ic: "🍼", t: T.actBreeding(b.tag, T["bt_" + b.type] || b.type) }));
+  S.vaccinations.forEach((v, i) => items.push({ d: v.date, o: i, ic: "💉", t: T.actVacc(v.name, v.target === "ALL" ? T.wholeHerd : v.target) }));
+  S.tests.forEach((t, i) => items.push({ d: t.date, o: i, ic: "🧪", t: T.actTest(t.tag, t.litres) }));
+  return items.filter(x => x.d && x.d <= daysAgoStr(0)).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : a.o - b.o).slice(0, n);
+}
 function renderDashboard() {
   const T = L();
   const money = seesMoney();
@@ -1922,78 +2424,125 @@ function renderDashboard() {
   const medPrev = S.medical.filter(e=>inRange(e.date, prevStart, start));
 
   const milkLCur = ledgerCur.reduce((s,l)=>s+l.given*40,0);
-  const milkLPrev = ledgerPrev.reduce((s,l)=>s+l.given*40,0);
   const revCur = ledgerCur.reduce((s,l)=>s+l.total,0);
   const revPrev = ledgerPrev.reduce((s,l)=>s+l.total,0);
   const feedCostCur = feedCur.reduce((s,u)=>s+u.cost,0);
   const feedCostPrev = feedPrev.reduce((s,u)=>s+u.cost,0);
   const medCostCur = medCur.reduce((s,e)=>s+medCostOf(e),0);
   const medCostPrev = medPrev.reduce((s,e)=>s+medCostOf(e),0);
-  const netCur = revCur - feedCostCur - medCostCur;
+  const expCur = feedCostCur + medCostCur, expPrev = feedCostPrev + medCostPrev;
+  const netCur = revCur - expCur;
   const marginCur = revCur > 0 ? (netCur/revCur*100) : null;
-  const costPerLCur = milkLCur > 0 ? (feedCostCur+medCostCur)/milkLCur : 0;
+  const costPerLCur = milkLCur > 0 ? expCur/milkLCur : 0;
 
-  // ---- Today strip ----
   const todayL = S.ledger.filter(l=>l.date===today).reduce((s,l)=>s+l.given*40,0);
   const yestL = S.ledger.filter(l=>l.date===yesterday).reduce((s,l)=>s+l.given*40,0);
+  const live = S.animals.filter(a => a.status !== "Sold" && a.status !== "Dead");
   const lactating = S.animals.filter(a=>a.status==="Lactating").length;
+  const pregnant = S.animals.filter(a=>a.status==="Pregnant").length;
   const perAnimal = lactating > 0 && todayL > 0 ? todayL/lactating : null;
-  const todayTrend = yestL > 0 && todayL > 0 ? pctTrend(todayL, yestL, false).txt : "";
-  const feedPerL = milkLCur > 0 ? feedCostCur/milkLCur : 0;
-  const profitPerL = milkLCur > 0 ? netCur/milkLCur : 0;
-  const totalReceivableDash = S.parties.filter(p=>p.type==="buyer").reduce((s,p)=>s+Math.max(partyBalance(p),0),0);
-  const totalPayableDash = S.parties.filter(p=>p.type==="supplier").reduce((s,p)=>s+Math.max(partyBalance(p),0),0);
-  const tcard = (v, l, t, alt) => `<div class="today-card ${alt?'alt':''}"><div class="v">${v}</div><div class="l">${l}</div>${t?`<div class="t">${t}</div>`:""}</div>`;
-  const todayStrip = `
-    <h2 class="block">${T.todayTitle} · ${today}</h2>
-    <div class="today-strip">
-      ${tcard(todayL > 0 ? `${todayL.toFixed(0)} ${T.litres}` : "—", todayL > 0 ? T.todayMilk : T.noMilkToday, todayTrend ? T.vsYesterday(todayTrend) : "")}
-      ${tcard(perAnimal != null ? `${perAnimal.toFixed(1)} ${T.litres}` : "—", T.perMilkingAnimal, T.milkingAnimals(lactating))}
-      ${money ? tcard(currency2(feedPerL), T.feedCostPerL, "", true) : ""}
-      ${money ? tcard(currency2(profitPerL), T.profitPerL, "", true) : ""}
-      ${money ? tcard(currency(totalReceivableDash), T.buyersOwe, "", true) : ""}
-    </div>`;
+  const tToday = yestL > 0 && todayL > 0 ? pctTrend(todayL, yestL, false) : null;
+  const tRev = pctTrend(revCur, revPrev, false), tExp = pctTrend(expCur, expPrev, true);
+  const receivable = S.parties.filter(p=>p.type==="buyer").reduce((s,p)=>s+Math.max(partyBalance(p),0),0);
+  const payable = S.parties.filter(p=>p.type==="supplier").reduce((s,p)=>s+Math.max(partyBalance(p),0),0);
 
-  const milkTrend = pctTrend(milkLCur, milkLPrev, false);
-  const revTrend = pctTrend(revCur, revPrev, false);
-  const feedTrend = pctTrend(feedCostCur, feedCostPrev, true);
-  const medTrend = pctTrend(medCostCur, medCostPrev, true);
+  // ---- Header ----
+  const name = (AUTH.profile && AUTH.profile.name) || "";
+  const hero = `<div class="hero"><div class="hero-txt"><h1>${TAB_META.dashboard[lang()].title}</h1>
+      <div class="sub">${T.welcomeBack(esc(name.split(" ")[0]))}</div><span class="hdate">📅 ${T.todayTitle} · ${today}</span></div>
+      <div class="hero-art">${farmSceneSvg()}</div></div>`;
+  const empty = (S.animals.length===0 && S.ledger.length===0) ? `<div class="note info">${T.emptyDashNote}</div>` : "";
 
-  const milkByDate = {};
-  ledgerCur.forEach(l=>{ milkByDate[l.date] = (milkByDate[l.date]||0) + l.given*40; });
-  const milkPoints = Object.keys(milkByDate).sort().map(d=>({ label:d.slice(5), v: milkByDate[d] }));
+  // ---- KPI cards ----
+  const kpis = `<div class="kpi2-row">
+    ${kpiCard("green", "🐄", T.kpiAnimals, live.length.toLocaleString("en-IN"), T.milkingPregnant(lactating, pregnant), "flat")}
+    ${kpiCard("blue", "🥛", T.todayMilk, todayL > 0 ? `${Math.round(todayL).toLocaleString("en-IN")} ${T.litres}` : "—", tToday ? T.vsYesterday(tToday.txt) : (todayL > 0 ? "" : T.noMilkToday), tToday ? tToday.cls : "flat")}
+    ${money ? kpiCard("orange", "💰", T.kpiRevenue30, compactMoney(revCur), tRev.txt ? T.vsPrev30(tRev.txt) : "", tRev.cls, currency(revCur))
+            : kpiCard("orange", "📈", T.perMilkingAnimal, perAnimal != null ? `${perAnimal.toFixed(1)} ${T.litres}` : "—", T.milkingAnimals(lactating), "flat")}
+    ${money ? kpiCard("purple", "🧾", T.kpiExpenses30, compactMoney(expCur), tExp.txt ? T.vsPrev30(tExp.txt) : "", tExp.cls, currency(expCur))
+            : kpiCard("purple", "🍼", T.kpiPregnant, String(pregnant), "", "")}
+  </div>`;
 
+  // ---- Milk trend (7 / 30 / 90 days) ----
+  const range = [7, 30, 90].includes(window._milkRange) ? window._milkRange : 30;
+  const from = daysAgoStr(range - 1);
+  const byDate = {};
+  S.ledger.forEach(l => { if (l.date >= from && l.date <= today) byDate[l.date] = (byDate[l.date] || 0) + l.given * 40; });
+  const milkPoints = Object.keys(byDate).sort().map(d => ({ label: shortDate(d), v: byDate[d] }));
+  const milkSel = `<select class="panel-select allow-ro" onchange="window._milkRange=Number(this.value);render(true);">
+    ${[7, 30, 90].map(r => `<option value="${r}" ${r === range ? "selected" : ""}>${T.lastNDays(r)}</option>`).join("")}</select>`;
+  const milkPanel = panel("", "📈", T.chartMilkTrend.replace(/^\S+\s/, ""), milkSel, lineChart(milkPoints, "#079669", { unit: " " + T.litres }));
+
+  // ---- Revenue vs expenses (weeks or months) ----
+  let revPanel = "";
+  if (money) {
+    const mode = window._revMode === "months" ? "months" : "weeks";
+    const buckets = [];
+    if (mode === "weeks") {
+      for (let w = 3; w >= 0; w--) {
+        const ws = daysAgoStr((w + 1) * 7 - 1), we = daysAgoStr(w * 7);
+        const inB = d => d >= ws && d <= we;
+        buckets.push({ label: `${shortDate(ws)}–${new Date(we + "T00:00:00").getDate()}`,
+          a: S.ledger.filter(l => inB(l.date)).reduce((s, l) => s + l.total, 0),
+          b: S.feedUsage.filter(u => inB(u.date)).reduce((s, u) => s + u.cost, 0) + S.medical.filter(e => inB(e.date)).reduce((s, e) => s + medCostOf(e), 0) });
+      }
+    } else {
+      const now = new Date();
+      for (let m = 5; m >= 0; m--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const inB = x => String(x).slice(0, 7) === key;
+        buckets.push({ label: MONTH_NAMES[lang()][d.getMonth()],
+          a: S.ledger.filter(l => inB(l.date)).reduce((s, l) => s + l.total, 0),
+          b: S.feedUsage.filter(u => inB(u.date)).reduce((s, u) => s + u.cost, 0) + S.medical.filter(e => inB(e.date)).reduce((s, e) => s + medCostOf(e), 0) });
+      }
+    }
+    const revSel = `<select class="panel-select allow-ro" onchange="window._revMode=this.value;render(true);">
+      <option value="weeks" ${mode === "weeks" ? "selected" : ""}>${T.last4Weeks}</option><option value="months" ${mode === "months" ? "selected" : ""}>${T.last6Months}</option></select>`;
+    revPanel = panel("", "📊", T.panelRevExp, revSel,
+      `<div class="legend" style="margin:0 0 6px;"><span><span class="dot" style="background:#079669;"></span>${T.legendRevenue}</span><span><span class="dot" style="background:#F5A524;"></span>${T.legendExpenses}</span></div>`
+      + groupedBarChart(buckets, "#079669", "#F5A524"));
+  }
+
+  // ---- Alerts & recent activity ----
+  const alerts = collectAlerts();
+  const showAll = !!UI.allAlerts;
+  const alertList = alerts.length === 0 ? `<div class="empty-chart">✅ ${T.noAlerts}</div>`
+    : `<div class="feed-list">${(showAll ? alerts : alerts.slice(0, 5)).map(c => `<div class="fi"><div class="ico ${c.cls || "red"}">${c.icon}</div>
+        <div class="tx"><div class="tt">${c.title}</div><div class="td">${c.detail}</div></div></div>`).join("")}</div>`;
+  const alertLink = alerts.length > 5 ? `<button class="panel-link" onclick="UI.allAlerts=!UI.allAlerts;render(true);">${showAll ? T.showLess : T.viewAll(alerts.length)} →</button>` : "";
+  const alertsPanel = panel("alertsPanel", "🔔", T.panelAlerts, alertLink, alertList);
+  const acts = recentActivity(6);
+  const actPanel = panel("", "🕒", T.panelActivity,
+    (myRole() === "owner" || myRole() === "manager" || myRole() === "admin") ? `<button class="panel-link" onclick="setTab('setup');setTimeout(()=>goSection('activityCard'),60)">${T.activityTitle} →</button>` : "",
+    acts.length === 0 ? `<div class="empty-chart">${T.noRecentActivity}</div>`
+      : `<div class="feed-list">${acts.map(a => `<div class="fi"><div class="ico">${a.ic}</div><div class="tx"><div class="tt">${esc(a.t)}</div></div><div class="tm">${relDay(a.d)}</div></div>`).join("")}</div>`);
+
+  if (!money) {
+    return `${hero}${subscriptionBanner(true)}${empty}${kpis}
+      <div class="panel-grid">${milkPanel}${alertsPanel}</div>
+      <div class="panel-grid">${actPanel}<div></div></div>`;
+  }
+
+  // ---- Farm economics (last 30 days) ----
+  const ms = (v, l, t, cls) => `<div class="ms"><div class="v">${v}</div><div class="l">${l}</div>${t ? `<div class="t ${cls || "flat"}">${t}</div>` : ""}</div>`;
+  const econ = `<h2 class="block">💼 ${T.panelEconomics}</h2><div class="mini-stats">
+    ${ms(currency(netCur), T.kpiNetProfit, marginCur == null ? "" : `${marginCur.toFixed(0)}% ${T.margin}`, netCur >= 0 ? "up" : "down")}
+    ${ms(currency2(costPerLCur), T.kpiCostPerLiter, `${T.target}: ${currency(S.settings.targetCostPerLitre)}`, costPerLCur > S.settings.targetCostPerLitre ? "down" : "up")}
+    ${ms(currency2(milkLCur > 0 ? feedCostCur / milkLCur : 0), T.feedCostPerL)}
+    ${ms(currency2(milkLCur > 0 ? netCur / milkLCur : 0), T.profitPerL)}
+    ${ms(currency(receivable), T.buyersOwe, "", "")}
+    ${ms(currency(payable), T.totalYouOwe, "", "")}
+  </div>`;
+
+  // Daily profit + cost breakdown (unchanged calculations)
   const feedByDate = {}; feedCur.forEach(u=>{ feedByDate[u.date]=(feedByDate[u.date]||0)+u.cost; });
   const medByDate = {}; medCur.forEach(e=>{ medByDate[e.date]=(medByDate[e.date]||0)+medCostOf(e); });
   const revByDate = {}; ledgerCur.forEach(l=>{ revByDate[l.date]=(revByDate[l.date]||0)+l.total; });
   const allDates = [...new Set([...Object.keys(revByDate), ...Object.keys(feedByDate), ...Object.keys(medByDate)])].sort();
-  const profitPoints = allDates.map(d => ({ label:d, v: (revByDate[d]||0) - (feedByDate[d]||0) - (medByDate[d]||0) }));
+  const profitPoints = allDates.map(d => ({ v: (revByDate[d]||0) - (feedByDate[d]||0) - (medByDate[d]||0) }));
 
-  const weekBuckets = [];
-  for (let w=3; w>=0; w--) {
-    const wStart = daysAgoStr((w+1)*7), wEnd = daysAgoStr(w*7);
-    const rev = S.ledger.filter(l=>inRange(l.date, wStart, wEnd)).reduce((s,l)=>s+l.total,0);
-    const cost = S.feedUsage.filter(u=>inRange(u.date, wStart, wEnd)).reduce((s,u)=>s+u.cost,0)
-      + S.medical.filter(e=>inRange(e.date, wStart, wEnd)).reduce((s,e)=>s+medCostOf(e),0);
-    weekBuckets.push({ label: `W${4-w}`, a: rev, b: cost });
-  }
-
-  const kpi = (badgeClass, icon, value, label, trend) => `
-    <div class="kpi-card">
-      <div class="kpi-badge" style="background:var(--${badgeClass}-bg);color:var(--${badgeClass});">${icon}</div>
-      <div class="kpi-value">${value}</div>
-      <div class="kpi-label">${label}</div>
-      <div class="kpi-trend ${trend.cls}">${trend.txt}</div>
-    </div>`;
-
-  const empty = (S.animals.length===0 && S.ledger.length===0) ? `<div class="note">${T.emptyDashNote}</div>` : "";
-
-  if (!money) {
-    return `${todayStrip}${empty}${renderAlerts()}
-      <div class="panel" style="margin-bottom:20px;"><h3>${T.chartMilkTrend}</h3>${lineChart(milkPoints, "#2563EB")}</div>`;
-  }
-
-  // ---- What-if pricing scenario: same milk quantities, priced entirely at bandi vs entirely at open market ----
+  // What-if pricing scenario (unchanged)
   let bandiAllTotal = 0, marketAllTotal = 0, missingRateCount = 0;
   ledgerCur.forEach(l => {
     const cfg = S.bandi[`${l.species}-${l.session}`] || DEFAULT_BANDI[`${l.species}-${l.session}`];
@@ -2004,36 +2553,21 @@ function renderDashboard() {
   });
   const scenario = window._pricingScenario || "actual";
   const scenarioIncome = scenario === "bandi_all" ? bandiAllTotal : scenario === "market_all" ? marketAllTotal : revCur;
-  const scenarioProfit = scenarioIncome - feedCostCur - medCostCur;
+  const scenarioProfit = scenarioIncome - expCur;
   const scenarioDelta = scenarioIncome - revCur;
 
   return `
-    ${todayStrip}
+    ${hero}
+    ${subscriptionBanner(true)}
     ${empty}
-    ${renderAlerts()}
-
-    <h2 class="block">${T.last30Title}</h2>
-    <div class="kpi-row">
-      ${kpi("blue","🥛", milkLCur.toFixed(0)+" "+T.litres, T.kpiTotalMilk, milkTrend)}
-      ${kpi("green","Rs", currency(revCur), T.kpiTotalRevenue, revTrend)}
-      ${kpi("orange","🌾", currency(feedCostCur), T.kpiFeedCost, feedTrend)}
-      ${kpi("red","🩺", currency(medCostCur), T.kpiMedicalCost, medTrend)}
-      ${kpi("purple","💳", currency(netCur), T.kpiNetProfit, { txt: marginCur==null?`--% ${T.margin}`:`${marginCur.toFixed(0)}% ${T.margin}`, cls:"flat" })}
-      ${kpi("teal","💧", currency2(costPerLCur), T.kpiCostPerLiter, { txt:`${T.target}: ${currency(S.settings.targetCostPerLitre)}`, cls: costPerLCur > S.settings.targetCostPerLitre ? "down" : "up" })}
-      ${kpi("red","📤", currency(totalPayableDash), T.totalYouOwe, { txt:"", cls:"flat" })}
-    </div>
-
+    ${kpis}
+    <div class="panel-grid">${milkPanel}${revPanel}</div>
+    <div class="panel-grid">${alertsPanel}${actPanel}</div>
+    ${econ}
     <div class="panel-grid">
-      <div class="panel"><h3>${T.chartMilkTrend}</h3>${lineChart(milkPoints, "#2563EB")}</div>
-      <div class="panel"><h3>${T.chartRevVsCost}</h3>${groupedBarChart(weekBuckets, "#059669", "#DC2626")}
-        <div class="legend"><span><span class="dot" style="background:#059669;"></span>${T.legendRevenue}</span><span><span class="dot" style="background:#DC2626;"></span>${T.legendCosts}</span></div>
-      </div>
+      ${panel("", "📊", T.chartDailyProfit.replace(/^\S+\s/, ""), `<span style="font-size:12px;opacity:.85;">${T.lastNDays(30)}</span>`, barChart(profitPoints, "#079669"))}
+      ${panel("", "🥧", T.chartCostBreakdown.replace(/^\S+\s/, ""), `<span style="font-size:12px;opacity:.85;">${T.lastNDays(30)}</span>`, pieChart([{label:T.kpiFeedCost, value:feedCostCur, color:"#F5A524"},{label:T.kpiMedicalCost, value:medCostCur, color:"#DC2626"}]))}
     </div>
-    <div class="panel-grid">
-      <div class="panel"><h3>${T.chartDailyProfit}</h3>${barChart(profitPoints.map(p=>({v:p.v})), "#059669")}</div>
-      <div class="panel"><h3>${T.chartCostBreakdown}</h3>${pieChart([{label:T.kpiFeedCost, value:feedCostCur, color:"#D97706"},{label:T.kpiMedicalCost, value:medCostCur, color:"#DC2626"}])}</div>
-    </div>
-
     <details class="whatif" ${scenario!=="actual"?"open":""}>
       <summary>💡 ${T.scenarioTitle}</summary>
       <div class="choice" style="margin-top:14px;">
@@ -2041,9 +2575,8 @@ function renderDashboard() {
         <button class="${scenario==='bandi_all'?'active':''}" onclick="window._pricingScenario='bandi_all';render();">${T.scenarioAllBandi}</button>
         <button class="${scenario==='market_all'?'active':''}" onclick="window._pricingScenario='market_all';render();">${T.scenarioAllMarket}</button>
       </div>
-      <div class="kpi-row" style="grid-template-columns:1fr 1fr;margin-bottom:${scenario!=='actual'?'10px':'0'};">
-        <div><div class="muted">${T.scenarioIncome}</div><div style="font-size:22px;font-weight:800;">${currency(scenarioIncome)}</div></div>
-        <div><div class="muted">${T.scenarioProfit}</div><div style="font-size:22px;font-weight:800;color:var(--sidebar);">${currency(scenarioProfit)}</div></div>
+      <div class="mini-stats" style="margin-bottom:${scenario!=='actual'?'10px':'0'};">
+        ${ms(currency(scenarioIncome), T.scenarioIncome)}${ms(currency(scenarioProfit), T.scenarioProfit)}
       </div>
       ${scenario!=='actual' ? `<div class="muted" style="font-size:12.5px;color:${scenarioDelta>=0?'var(--green)':'var(--red)'};font-weight:600;">${T.scenarioVsActual(currency(Math.abs(scenarioDelta)), scenarioDelta>=0)}</div>` : ""}
       ${scenario==='market_all' && missingRateCount>0 ? `<div class="muted" style="margin-top:8px;">${T.scenarioMissingRateNote(missingRateCount)}</div>` : ""}
@@ -2051,11 +2584,11 @@ function renderDashboard() {
     <div class="muted">${T.footerSummary(S.ledger.length, S.medical.length, S.feedUsage.length, S.animals.length, S.tests.length)}</div>
   `;
 }
-function renderAlerts() {
+// All farm alerts, most urgent first: red → warning → info → good news
+function collectAlerts() {
   const T = L();
   const cards = [];
   const today = daysAgoStr(0);
-  // Milk change between the last two individual tests
   const byTag = {}; S.tests.forEach(t=>{ (byTag[t.tag]=byTag[t.tag]||[]).push(t); });
   Object.entries(byTag).forEach(([tag,arr])=>{
     const sorted=[...arr].sort((a,b)=>a.date>b.date?1:-1);
@@ -2064,41 +2597,34 @@ function renderAlerts() {
     if (!prev.litres) return;
     const pct=((last.litres-prev.litres)/prev.litres)*100;
     if (pct <= -S.settings.alertDropPct) {
-      cards.push({ cls:"", icon:"🔻", title:T.milkDown(esc(tag), Math.abs(pct).toFixed(0)),
+      cards.push({ cls:"red", icon:"🔻", title:T.milkDown(esc(tag), Math.abs(pct).toFixed(0)),
         detail:T.milkChangeDetail(prev.date,prev.litres,last.date,last.litres,T.beyondThreshold(S.settings.alertDropPct)) });
     } else if (pct >= S.settings.alertDropPct) {
       cards.push({ cls:"good", icon:"📈", title:T.milkUp(esc(tag), pct.toFixed(0)),
         detail:T.milkChangeDetail(prev.date,prev.litres,last.date,last.litres,T.goodImprovement) });
     }
   });
-  // Calving / pregnancy check / heat watch
   S.animals.filter(a => a.status !== "Sold" && a.status !== "Dead").forEach(a => {
     const b = breedingStatus(a);
     if (!b.nextDate) return;
     const n = daysBetween(today, b.nextDate);
-    if (b.next === "calving" && n <= 14) cards.push({ cls: n < 0 ? "" : "warn", icon:"🍼", title:T.calvingDueTitle(esc(a.tag)), detail:T.calvingDueDetail(b.nextDate, n) });
+    if (b.next === "calving" && n <= 14) cards.push({ cls: n < 0 ? "red" : "warn", icon:"🍼", title:T.calvingDueTitle(esc(a.tag)), detail:T.calvingDueDetail(b.nextDate, n) });
     if (b.next === "pregCheck" && n <= 3) cards.push({ cls:"info", icon:"🩺", title:T.pregCheckTitle(esc(a.tag)), detail:T.pregCheckDetail(b.since) });
     if (b.next === "heatWatch" && Math.abs(n) <= 2) cards.push({ cls:"info", icon:"👀", title:T.heatWatchTitle(esc(a.tag)), detail:T.heatWatchDetail(b.nextDate) });
   });
-  // Vaccinations / deworming due within 7 days or overdue
   dueVaccinations(7).forEach(v => {
     const n = daysBetween(today, v.nextDue);
-    cards.push({ cls: n < 0 ? "" : "warn", icon:"💉", title:T.vaccDueTitle(esc(v.name), v.target === "ALL" ? T.wholeHerd : esc(v.target)), detail:T.vaccDueDetail(v.nextDue, n) });
+    cards.push({ cls: n < 0 ? "red" : "warn", icon:"💉", title:T.vaccDueTitle(esc(v.name), v.target === "ALL" ? T.wholeHerd : esc(v.target)), detail:T.vaccDueDetail(v.nextDue, n) });
   });
-  // Ongoing treatments (latest event per animal)
   const ongoingWords = [STR.en.ongoing, STR.ur.ongoing];
   const latestMed = {};
   S.medical.forEach(e => { if (!latestMed[e.animalTag] || e.date > latestMed[e.animalTag].date) latestMed[e.animalTag] = e; });
   Object.values(latestMed).filter(e => ongoingWords.includes(e.outcome)).forEach(e => {
     cards.push({ cls:"warn", icon:"🩹", title:T.ongoingTitle(esc(e.animalTag)), detail:T.ongoingDetail(e.date, esc(e.diagnosis)) });
   });
-  // Low feed stock
   S.feedItems.forEach(f=>{
-    if (f.stockKg < S.settings.lowStockKg) {
-      cards.push({ cls:"warn", icon:"🌾", title:T.lowStockTitle(esc(f.name)), detail:T.lowStockDetail(f.stockKg.toFixed(1), S.settings.lowStockKg) });
-    }
+    if (f.stockKg < S.settings.lowStockKg) cards.push({ cls:"warn", icon:"📦", title:T.lowStockTitle(esc(f.name)), detail:T.lowStockDetail(Number(f.stockKg).toFixed(1), S.settings.lowStockKg) });
   });
-  // Overdue buyer payments (money roles only)
   if (seesMoney()) {
     const cutoff = daysAgoStr(30);
     S.parties.filter(p => p.type === "buyer").forEach(p => {
@@ -2108,27 +2634,20 @@ function renderAlerts() {
       const lastPay = pays[pays.length - 1];
       const firstEntry = S.ledger.filter(l => l.buyerId === p.id).map(l => l.date).sort()[0];
       if ((lastPay && lastPay < cutoff) || (!lastPay && firstEntry && firstEntry < cutoff)) {
-        cards.push({ cls:"", icon:"💸", title:T.overdueBuyerTitle(esc(p.name)), detail:T.overdueBuyerDetail(currency(bal), lastPay) });
+        cards.push({ cls:"red", icon:"💸", title:T.overdueBuyerTitle(esc(p.name)), detail:T.overdueBuyerDetail(currency(bal), lastPay) });
       }
     });
   }
-  // Individual milk test due
   const lastTestByTag = {};
   S.tests.forEach(t=>{ if (!lastTestByTag[t.tag] || t.date > lastTestByTag[t.tag]) lastTestByTag[t.tag] = t.date; });
   const overdueLimit = daysAgoStr(Math.round(S.settings.testIntervalDays * 1.5));
   S.animals.filter(a=>a.status==="Lactating").forEach(a=>{
     const last = lastTestByTag[a.tag];
-    if (!last || last < overdueLimit) {
-      cards.push({ cls:"info", icon:"🗓️", title:T.testDueTitle(esc(a.tag)),
-        detail: last ? T.testDueDetailWithDate(last, S.settings.testIntervalDays) : T.testDueDetailNone });
-    }
+    if (!last || last < overdueLimit) cards.push({ cls:"info", icon:"🗓️", title:T.testDueTitle(esc(a.tag)),
+      detail: last ? T.testDueDetailWithDate(last, S.settings.testIntervalDays) : T.testDueDetailNone });
   });
-  if (!cards.length) return "";
-  return `<h3 class="section">${T.alertsTitle(cards.length)}</h3>` + cards.map(c=>`
-    <div class="alert ${c.cls}">
-      <div style="font-size:12.5px;font-weight:700;">${c.icon} ${c.title}</div>
-      <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${c.detail}</div>
-    </div>`).join("") + `<div class="divider"></div>`;
+  const order = { red: 0, warn: 1, info: 2, good: 3 };
+  return cards.map((c, i) => Object.assign(c, { _i: i })).sort((a, b) => (order[a.cls] - order[b.cls]) || (a._i - b._i));
 }
 
 // ================= BACKUP / RESTORE / EXPORT / DEMO =================
@@ -2312,7 +2831,7 @@ function renderSetup() {
     </div>`;
 
   const activityCard = (!isDemo && (role === "owner" || role === "manager" || role === "admin")) ? `
-    <div class="card">
+    <div class="card" id="activityCard">
       <h3 class="section">🕓 ${T.activityTitle}</h3>
       ${UI.audit == null ? `<button class="mini-btn" onclick="loadAudit()">${T.showActivity}</button>` :
         (UI.audit.length === 0 ? `<div class="empty">${T.noActivity}</div>` : `<div class="tbl-wrap"><table class="tbl">
@@ -2323,7 +2842,7 @@ function renderSetup() {
 
   const p = AUTH.profile || {};
   const profileCard = isDemo ? "" : `
-    <div class="card">
+    <div class="card" id="profileCard">
       <h3 class="section">👤 ${T.profileTitle}</h3>
       <div class="grid2">
         <div class="field"><label>${T.fullName}</label><input id="profName" class="allow-ro" value="${esc(p.name || "")}"></div>
@@ -2386,8 +2905,9 @@ function renderRates() {
     </div>
     <div class="card">
       <h3 class="section">${T.rateLog(S.rates.length)}</h3>
+      ${S.rates.length ? listFilter("lstRates") : ""}<div id="lstRates">
       ${S.rates.length===0 ? `<div class="empty">${T.noRatesYet}</div>` : S.rates.slice(0,90).map(r=>`<div class="row"><div><div style="font-size:13px;">${r.date} · ${SPECIES_LABEL[lang()][r.species]}</div><div style="font-size:11.5px;color:var(--text-muted);">${T.morningWord} ${r.morning} · ${T.eveningWord} ${r.evening}</div></div><button class="del" onclick="delRate('${r.id}')">${T.delete}</button></div>`).join("")}
-    </div>
+    </div></div>
     <div class="card">
       <h3 class="section">${T.rateAveragesTitle}</h3>
       ${allowed.length>1 ? `<div class="choice">${allowed.map(s=>`<button class="${viewSpecies===s?'active':''}" onclick="window._viewSpecies='${s}';render();">${SPECIES_LABEL[lang()][s]}</button>`).join("")}</div>` : ""}
@@ -2441,8 +2961,9 @@ function renderMilk() {
     </div>
     <div class="card">
       <h3 class="section">${T.ledgerTitle(S.ledger.length)}</h3>
+      ${S.ledger.length ? listFilter("lstMilk") : ""}<div id="lstMilk">
       ${S.ledger.length===0 ? `<div class="empty">${T.noMilkEntries}</div>` : S.ledger.slice(0,60).map(l=>`<div class="row"><div><div style="font-size:13px;">${l.date} · ${SPECIES_LABEL[lang()][l.species]} · ${SESSION_LABEL[lang()][l.session]}${l.buyerId ? ` · ${esc((S.parties.find(p=>p.id===l.buyerId)||{}).name||"")}` : ""}</div><div style="font-size:11.5px;color:var(--text-muted);">${T.munTotal(Number(l.given).toFixed(2), seesMoney() ? currency(l.total) : `${(l.given*40).toFixed(1)} ${T.litres}`)}</div></div><button class="del" onclick="delMilk('${l.id}')">${T.delete}</button></div>`).join("")}
-    </div>
+    </div></div>
   `;
 }
 function previewMilk() {
@@ -2519,8 +3040,9 @@ function renderFeed() {
     </div>
     <div class="card">
       <h3 class="section">${T.usageLog(S.feedUsage.length)}</h3>
+      ${S.feedUsage.length ? listFilter("lstUsage") : ""}<div id="lstUsage">
       ${S.feedUsage.length===0 ? `<div class="empty">${T.noUsageYet}</div>` : S.feedUsage.slice(0,60).map(u=>`<div class="row"><div><div style="font-size:13px;">${u.date} · ${esc(u.itemName)}</div><div style="font-size:11.5px;color:var(--text-muted);">${T.usageLine(u.qty, currency(u.cost))}</div></div><button class="del" onclick="delFeedUsage('${u.id}')">${T.delete}</button></div>`).join("")}
-    </div>
+    </div></div>
   `;
 }
 function addFeedPurchase() {
@@ -2577,13 +3099,14 @@ function renderMedical() {
     </div>
     <div class="card">
       <h3 class="section">${T.historyByAnimal}</h3>
+      ${tags.length ? listFilter("lstMed") : ""}<div id="lstMed">
       ${tags.length===0 ? `<div class="empty">${T.noMedicalYet}</div>` : tags.map(tag=>{
         const events = S.medical.filter(m=>m.animalTag===tag);
         const lifetime = events.reduce((s,e)=>s+eventTotal(e),0);
         return `<div style="margin-bottom:20px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div style="font-size:13px;font-weight:700;">${esc(tag)}</div><div style="font-size:12.5px;font-weight:700;color:var(--red);">${T.lifetime(currency(lifetime))}</div></div>
           ${events.map(e=>`<div class="row"><div><div style="font-size:12.5px;">${e.date} — ${esc(e.diagnosis)}</div><div style="font-size:11px;color:var(--text-muted);">${(e.medicines||[]).map(m=>esc(m.name)).join(", ")||T.noMedicinesLogged} · ${currency(eventTotal(e))} · ${esc(e.outcome)}</div></div><button class="del" onclick="delMedEvent('${e.id}')">${T.delete}</button></div>`).join("")}</div>`;
       }).join("")}
-    </div>
+    </div></div>
   `;
 }
 function addMedLine() {
@@ -2663,11 +3186,12 @@ function renderBreeding() {
     </div>
     <div class="card">
       <h3 class="section">${T.breedingHistory(S.breeding.length)}</h3>
+      ${S.breeding.length ? listFilter("lstBreed") : ""}<div id="lstBreed">
       ${S.breeding.length === 0 ? `<div class="empty">${T.noBreeding}</div>` : [...S.breeding].sort((a,b)=>a.date<b.date?1:-1).slice(0,80).map(b => `<div class="row"><div>
         <div style="font-size:13px;">${b.date} · <b>${esc(b.tag)}</b> · ${T["bt_"+b.type] || esc(b.type)}</div>
         <div style="font-size:11.5px;color:var(--text-muted);">${[b.semen ? esc(b.semen) : "", b.result ? (b.result==="positive"?T.positive:T.negative) : "", b.calfSex ? `${T.calfSex}: ${b.calfSex==="male"?T.male:T.female}` : "", b.notes ? esc(b.notes) : ""].filter(Boolean).join(" · ")}</div>
         </div><button class="del" onclick="delBreeding('${b.id}')">${T.delete}</button></div>`).join("")}
-    </div>`;
+    </div></div>`;
 }
 function saveBreeding() {
   const T = L();
@@ -2725,11 +3249,12 @@ function renderHealth() {
     </div>
     <div class="card">
       <h3 class="section">${T.healthHistory(S.vaccinations.length)}</h3>
+      ${S.vaccinations.length ? listFilter("lstVac") : ""}<div id="lstVac">
       ${S.vaccinations.length === 0 ? `<div class="empty">${T.noHealth}</div>` : [...S.vaccinations].sort((a,b)=>a.date<b.date?1:-1).slice(0,80).map(v => `<div class="row"><div>
         <div style="font-size:13px;">${v.date} · ${esc(v.name)} · ${targetLabel(v.target)} ${v.done ? `<span class="badge gray">${T.doneBadge}</span>` : ""}</div>
         <div style="font-size:11.5px;color:var(--text-muted);">${kindLabel(v.kind)}${v.nextDue ? ` · ${T.nextDue}: ${v.nextDue}` : ""}</div>
         </div><button class="del" onclick="delVaccination('${v.id}')">${T.delete}</button></div>`).join("")}
-    </div>`;
+    </div></div>`;
 }
 function saveVaccination() {
   const name = val("vacName").trim(), date = val("vacDate"), target = val("vacTarget"), kind = val("vacKind");
@@ -2789,11 +3314,12 @@ function renderAnimals() {
     </div>` : ""}
     <div class="card">
       <h3 class="section">${T.herdTitle(S.animals.length)}${limit}</h3>
+      ${S.animals.length ? listFilter("lstHerd") : ""}<div id="lstHerd">
       ${S.animals.length===0 ? `<div class="empty">${T.noAnimalsYet}</div>` : S.animals.map(a=>`<div class="row"><div><div style="font-size:13px;font-weight:700;">${esc(a.tag)} <span style="font-weight:400;color:var(--text-muted);">· ${SPECIES_LABEL[lang()][a.species]||esc(a.species)} · ${esc(a.breed)}</span></div>
         <select ${canEditAnimals?"":"disabled"} style="margin-top:4px;font-size:11.5px;padding:4px 8px;border:1px solid var(--hairline);border-radius:6px;" onchange="updateAnimalStatus('${a.id}',this.value)">
           ${STATUS_LIST.map(s=>`<option value="${s}" ${a.status===s?"selected":""}>${STATUS_LABEL[lang()][s]}</option>`).join("")}
         </select></div>${canEditAnimals ? `<button class="del" onclick="delAnimal('${a.id}')">${T.delete}</button>` : ""}</div>`).join("")}
-    </div>
+    </div></div>
     ${profitRows.length ? `<div class="card">
       <h3 class="section">💹 ${T.profitTitle}</h3>
       <div class="muted" style="margin-bottom:10px;line-height:1.55;">${T.profitHelp}</div>
@@ -2896,11 +3422,13 @@ function renderAccounts() {
 
     <div class="card">
       <h3 class="section">${T.buyersTitle}</h3>
-      ${buyers.length===0 ? `<div class="empty">${T.noParties}</div>` : buyers.map(partyRow).join("")}
+      ${buyers.length > 4 ? listFilter("lstBuyers") : ""}<div id="lstBuyers">
+      ${buyers.length===0 ? `<div class="empty">${T.noParties}</div>` : buyers.map(partyRow).join("")}</div>
     </div>
     <div class="card">
       <h3 class="section">${T.suppliersTitle}</h3>
-      ${suppliers.length===0 ? `<div class="empty">${T.noParties}</div>` : suppliers.map(partyRow).join("")}
+      ${suppliers.length > 4 ? listFilter("lstSuppliers") : ""}<div id="lstSuppliers">
+      ${suppliers.length===0 ? `<div class="empty">${T.noParties}</div>` : suppliers.map(partyRow).join("")}</div>
     </div>
 
     <div class="card">
@@ -2917,11 +3445,12 @@ function renderAccounts() {
     </div>
     <div class="card">
       <h3 class="section">${T.paymentLog}</h3>
+      ${S.payments.length ? listFilter("lstPay") : ""}<div id="lstPay">
       ${S.payments.length===0 ? `<div class="empty">${T.noPaymentsYet}</div>` : S.payments.slice(0,60).map(pay => {
         const p = S.parties.find(x=>x.id===pay.partyId);
         return `<div class="row"><div><div style="font-size:13px;">${pay.date} · ${p?esc(p.name):"—"}</div><div style="font-size:11.5px;color:var(--text-muted);">${currency(pay.amount)}</div></div><button class="del" onclick="delPayment('${pay.id}')">${T.delete}</button></div>`;
       }).join("")}
-    </div>
+    </div></div>
   `;
 }
 function addParty() {
@@ -3111,7 +3640,7 @@ function renderBilling() {
 // ================= SUPER ADMIN =================
 function renderAdmin() {
   const T = L();
-  const header = `<div class="page-header"><div><h1>🛡️ ${T.adminTitle}</h1><div class="sub">${T.adminSub}</div></div>
+  const header = `<div class="page-header" id="admTop"><div><h1>🛡️ ${T.adminTitle}</h1><div class="sub">${T.adminSub}</div></div>
     <div class="page-actions"><button class="abtn light" onclick="loadAdmin()">${T.refresh}</button><button class="abtn light" onclick="closeAdmin()">${T.myFarms}</button></div></div>`;
   if (!ADMIN.loaded) return header + renderLoading(T.adminLoading);
   const now = Date.now();
@@ -3135,7 +3664,7 @@ function renderAdmin() {
       ${stat(currency(revMonth), T.statRevenueMonth)}${stat(currency(revAll), T.statRevenueAll)}${stat(pending.length, T.statPending)}
     </div>
 
-    <div class="card">
+    <div class="card" id="admPending">
       <h3 class="section">💵 ${T.pendingPayments}</h3>
       ${pending.length === 0 ? `<div class="empty">${T.noPending}</div>` : `<div class="tbl-wrap"><table class="tbl">
         <tr><th>${T.reportFarmLabel}</th><th>${T.owner}</th><th>${T.plan}</th><th class="num">${T.months}</th><th class="num">${T.amount}</th><th>${T.method}</th><th>${T.txnId}</th><th>${T.paidOn}</th><th>${T.actions}</th></tr>
@@ -3145,7 +3674,7 @@ function renderAdmin() {
       </table></div>`}
     </div>
 
-    <div class="card">
+    <div class="card" id="admExpiring">
       <h3 class="section">⏰ ${T.expiringTitle}</h3>
       ${expiring.length === 0 ? `<div class="empty">${T.noExpiring}</div>` : expiring.map(f => `<div class="row"><div>
         <div style="font-size:13px;font-weight:700;">${esc(f.name)} ${statusBadge(f)}</div>
@@ -3153,9 +3682,9 @@ function renderAdmin() {
         <div style="white-space:nowrap;">${remindLink(f)}<button class="mini-btn" onclick="extendFarm('${f.id}')">${T.extend}</button></div></div>`).join("")}
     </div>
 
-    <div class="card">
+    <div class="card" id="admFarms">
       <h3 class="section">🏠 ${T.allFarms} (${farms.length})</h3>
-      <div class="tbl-wrap"><table class="tbl">
+      ${listFilter("lstAdmFarms")}<div class="tbl-wrap" id="lstAdmFarms"><table class="tbl">
         <tr><th>${T.reportFarmLabel}</th><th>${T.owner}</th><th>${T.plan}</th><th>${T.status}</th><th>${T.validUntil}</th><th>${T.lastActive}</th><th>${T.actions}</th></tr>
         ${farms.map(f => { const o = ownerOf(f); return `<tr>
           <td><b>${esc(f.name)}</b><div class="muted">${Object.keys(f.members || {}).length} 👤 · max ${f.maxAnimals || "—"} 🐄</div></td>
@@ -3170,7 +3699,7 @@ function renderAdmin() {
       </table></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="admPayments">
       <h3 class="section">🧾 ${T.allPayments} (${ADMIN.payments.length})</h3>
       ${ADMIN.payments.length === 0 ? `<div class="empty">${T.noPaymentRequests}</div>` : `<div class="tbl-wrap"><table class="tbl">
         <tr><th>${T.paidOn}</th><th>${T.reportFarmLabel}</th><th>${T.plan}</th><th class="num">${T.months}</th><th class="num">${T.amount}</th><th>${T.txnId}</th><th>${T.status}</th></tr>
@@ -3179,7 +3708,7 @@ function renderAdmin() {
       </table></div>`}
     </div>
 
-    <div class="card">
+    <div class="card" id="admConfig">
       <h3 class="section">⚙️ ${T.configTitle}</h3>
       <div class="grid3">
         <div class="field"><label>${T.planBasic} · ${T.price}</label><input id="cfgBasicPrice" type="number" value="${cfg.plans.basic.price}"></div>

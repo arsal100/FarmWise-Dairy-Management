@@ -1,15 +1,14 @@
-
 {
   "id": "./",
-  "name": "FarmWise - Dairy Farm Management",
-  "short_name": "FarmWise",
-  "description": "Dairy farm management application for cows, buffaloes, milk production and farm operations.",
+  "name": "FarmWise Pro - Smart Dairy Farm Management System",
+  "short_name": "FarmWise Pro",
+  "description": "Smart dairy farm management for cows and buffaloes: milk production, feed, health, breeding, accounts and profit, in English and Urdu.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "theme_color": "#0F5B4E",
   "icons": [
     {
       "src": "./icon-192.png",
